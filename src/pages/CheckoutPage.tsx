@@ -69,17 +69,17 @@ function CheckoutPage() {
   return (
     <main className="mx-auto max-w-[1440px] px-5 pb-20 pt-6 sm:px-[4%] lg:px-[5.4%] lg:pb-24">
       <button
-        className={`inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-navy-900/55 transition-colors hover:text-forest-700 ${focusRing}`}
+        className={`inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-navy-900/70 transition-colors hover:text-forest-700 ${focusRing}`}
         onClick={() => navigate("/shop")}
       >
         <ArrowRight size={15} className="rotate-180" /> Back to the collection
       </button>
       <div className="px-1 py-10 text-center sm:py-12">
         <span className={`${eyebrow} justify-center`}>THE FINAL DETAIL</span>
-        <h1 className="my-4 font-serif text-[clamp(2.8rem,5vw,4rem)] font-semibold leading-[1.04] tracking-[-0.045em] text-navy-900">
+        <h1 className="my-4 font-serif text-[clamp(2.8rem,5vw,4rem)] font-bold leading-[1.04] tracking-[-0.045em] text-navy-900">
           Make it <em className={accentText}>yours.</em>
         </h1>
-        <p className="text-[11px] text-navy-900/55">
+        <p className="text-sm text-navy-900/70">
           A few details and your chosen pieces will be on their way.
         </p>
       </div>
@@ -88,7 +88,7 @@ function CheckoutPage() {
         <form className="flex flex-col gap-4" onSubmit={sendOrderByWhatsApp}>
           <section className={cardShell}>
             <div className="mb-5 flex items-center gap-3 border-b border-navy-900/10 pb-4">
-              <span className="bg-linear-to-r from-gold-600 to-gold-400 bg-clip-text text-[9px] font-semibold tracking-[0.1em] text-transparent">
+              <span className="bg-linear-to-r from-gold-600 to-gold-400 bg-clip-text text-[11px] font-semibold tracking-[0.1em] text-transparent">
                 01
               </span>
               <h2 className={cardTitle}>Contact details</h2>
@@ -117,7 +117,9 @@ function CheckoutPage() {
                 />
               </label>
               <label className={fieldLabel}>
-                Email address <span className="normal-case tracking-normal text-navy-900/35">(optional)</span>
+                <span>
+                  Email address <span className="normal-case tracking-normal text-navy-900/50">(optional)</span>
+                </span>
                 <input
                   className={fieldInput}
                   type="email"
@@ -131,7 +133,7 @@ function CheckoutPage() {
           </section>
           <section className={cardShell}>
             <div className="mb-5 flex items-center gap-3 border-b border-navy-900/10 pb-4">
-              <span className="bg-linear-to-r from-gold-600 to-gold-400 bg-clip-text text-[9px] font-semibold tracking-[0.1em] text-transparent">
+              <span className="bg-linear-to-r from-gold-600 to-gold-400 bg-clip-text text-[11px] font-semibold tracking-[0.1em] text-transparent">
                 02
               </span>
               <h2 className={cardTitle}>Delivery address</h2>
@@ -165,7 +167,9 @@ function CheckoutPage() {
                 <input className={fieldInput} value="Ghana" disabled />
               </label>
               <label className={`${fieldLabel} sm:col-span-2`}>
-                Delivery notes <span className="normal-case tracking-normal text-navy-900/35">(optional)</span>
+                <span>
+                  Delivery notes <span className="normal-case tracking-normal text-navy-900/50">(optional)</span>
+                </span>
                 <textarea
                   className={`${fieldInput} resize-y`}
                   rows={3}
@@ -178,7 +182,7 @@ function CheckoutPage() {
           </section>
           <section className={cardShell}>
             <div className="mb-2 flex items-center gap-3 border-b border-navy-900/10 pb-4">
-              <span className="bg-linear-to-r from-gold-600 to-gold-400 bg-clip-text text-[9px] font-semibold tracking-[0.1em] text-transparent">
+              <span className="bg-linear-to-r from-gold-600 to-gold-400 bg-clip-text text-[11px] font-semibold tracking-[0.1em] text-transparent">
                 03
               </span>
               <h2 className={cardTitle}>Payment preference</h2>
@@ -199,8 +203,8 @@ function CheckoutPage() {
                 onChange={(e) => setForm({ ...form, payment: e.target.value })}
               />
               <span className="flex flex-1 flex-col gap-1.5">
-                <strong className="text-[11px] font-medium text-navy-900">Cash on delivery</strong>
-                <small className="text-[9px] leading-relaxed text-navy-900/50">Pay when your order arrives, where available.</small>
+                <strong className="text-sm font-medium text-navy-900">Cash on delivery</strong>
+                <small className="text-xs leading-relaxed text-navy-900/65">Pay when your order arrives, where available.</small>
               </span>
               <span
                 className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border ${
@@ -228,8 +232,8 @@ function CheckoutPage() {
                 onChange={(e) => setForm({ ...form, payment: e.target.value })}
               />
               <span className="flex flex-1 flex-col gap-1.5">
-                <strong className="text-[11px] font-medium text-navy-900">Mobile Money — confirm manually</strong>
-                <small className="text-[9px] leading-relaxed text-navy-900/50">We'll contact you with payment instructions.</small>
+                <strong className="text-sm font-medium text-navy-900">Mobile Money — confirm manually</strong>
+                <small className="text-xs leading-relaxed text-navy-900/65">We'll contact you with payment instructions.</small>
               </span>
               <span
                 className={`grid h-4 w-4 shrink-0 place-items-center rounded-full border ${
@@ -244,7 +248,7 @@ function CheckoutPage() {
           </section>
           {error && (
             <div
-              className="rounded-sm border border-red-900/20 bg-red-900/5 p-3 text-[10px] leading-relaxed text-red-900/80"
+              className="rounded-sm border border-red-900/20 bg-red-900/5 p-3 text-xs leading-relaxed text-red-900/85"
               role="alert"
             >
               {error}
@@ -256,7 +260,7 @@ function CheckoutPage() {
           >
             Send order by WhatsApp <MessageCircle size={16} />
           </button>
-          <p className="flex items-center justify-center gap-1.5 text-[9px] text-navy-900/45">
+          <p className="flex items-center justify-center gap-1.5 text-xs text-navy-900/60">
             <ShieldCheck size={14} /> Your information is used only to process
             and deliver your order.
           </p>
@@ -266,33 +270,33 @@ function CheckoutPage() {
           <div className="pointer-events-none absolute -right-12 top-0 h-52 w-52 rounded-full bg-gold-500/15 blur-3xl" />
           <div className="relative">
             <span className={`${eyebrow} text-gold-300`}>YOUR SELECTION</span>
-            <h2 className="mb-6 mt-2 font-serif text-[27px] font-semibold tracking-[-0.03em] text-cream-50">
-              Order summary <span className="font-sans text-[12px] text-cream-200/50">({cartCount})</span>
+            <h2 className="mb-6 mt-2 font-serif text-[27px] font-bold tracking-[-0.03em] text-cream-50">
+              Order summary <span className="font-sans text-sm text-cream-200/70">({cartCount})</span>
             </h2>
             {cart.length ? (
               cart.map((line) => (
                 <div className="grid grid-cols-[52px_1fr_auto] items-center gap-3 border-b border-white/10 py-3.5" key={lineKey(line)}>
                   <img className="h-[68px] w-[52px] bg-white/5 object-cover" src={line.product.image_url || ""} alt="" />
                   <div className="flex flex-col gap-1.5">
-                    <strong className="text-[10px] font-medium text-cream-50">{line.product.name}</strong>
-                    <span className="text-[9px] text-cream-200/50">
+                    <strong className="text-sm font-medium text-cream-50">{line.product.name}</strong>
+                    <span className="text-xs text-cream-200/70">
                       {line.color} / {line.size} · Qty {line.quantity}
                     </span>
                     {line.customization && (
-                      <span className="text-[9px] leading-snug text-gold-300">
+                      <span className="text-xs leading-snug text-gold-300">
                         Personalised · “{line.customization}”
                       </span>
                     )}
                   </div>
-                  <b className="whitespace-nowrap text-[10px] font-medium text-cream-100">
+                  <b className="whitespace-nowrap text-sm font-medium text-cream-100">
                     {money(line.product.price * line.quantity)}
                   </b>
                 </div>
               ))
             ) : (
-              <p className="text-[11px] text-cream-200/50">Your bag is empty.</p>
+              <p className="text-sm text-cream-200/70">Your bag is empty.</p>
             )}
-            <div className="flex flex-col gap-3.5 pt-4 text-[10px] text-cream-200/55">
+            <div className="flex flex-col gap-3.5 pt-4 text-xs text-cream-200/75">
               <div className="flex justify-between">
                 <span>Subtotal</span>
                 <span>{money(subtotal)}</span>
@@ -303,14 +307,14 @@ function CheckoutPage() {
                   {deliveryFee === 0 ? "Complimentary" : money(deliveryFee)}
                 </span>
               </div>
-              <div className="mt-0.5 flex justify-between border-t border-white/15 pt-4 text-[13px] font-semibold text-cream-50">
+              <div className="mt-0.5 flex justify-between border-t border-white/15 pt-4 text-[15px] font-semibold text-cream-50">
                 <strong>Total</strong>
                 <strong>{money(total)}</strong>
               </div>
             </div>
             <div className="mt-5 flex gap-2.5 rounded-sm border border-gold-400/20 bg-white/5 p-3.5 text-gold-300">
               <Sparkles size={16} className="shrink-0" />
-              <p className="text-[9px] leading-relaxed text-cream-200/55">
+              <p className="text-xs leading-relaxed text-cream-200/75">
                 Every order is packed with care. Thank you for choosing a more
                 considered wardrobe.
               </p>

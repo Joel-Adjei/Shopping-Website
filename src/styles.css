@@ -1,7 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap");
 @import "tailwindcss";
 
-/* Self-hosted variable fonts. Playfair Display is kept only for the hero accents. */
+/* Self-hosted variable fonts. */
 @font-face {
   font-family: "DM Sans";
   src: url("./assets/fonts/DM_Sans/DMSans-VariableFont_opsz,wght.ttf") format("truetype");
@@ -35,34 +34,38 @@
 }
 
 @theme {
-  --color-navy-950: #071a2e;
-  --color-navy-900: #0a243d;
-  --color-navy-800: #152c4c;
-  --color-navy-700: #1e3a5f;
-  --color-navy-600: #2a4b72;
+  /* Midnight Navy — from SSC crest "C" & "COLLECTION" */
+  --color-navy-950: #061322;
+  --color-navy-900: #0b1f3a;
+  --color-navy-800: #142d52;
+  --color-navy-700: #1d3e6e;
+  --color-navy-600: #29518a;
 
-  --color-gold-700: #8f6d26;
-  --color-gold-600: #a6802f;
-  --color-gold-500: #bc9945;
-  --color-gold-400: #cdaf68;
-  --color-gold-300: #dec996;
-  --color-gold-200: #eddfc0;
-  --color-gold-100: #f6eeda;
+  /* Burnished Bronze & Champagne Gold — from SSC crest "S", "STYLISH" & frame */
+  --color-gold-700: #744b21;
+  --color-gold-600: #8b5a2b;
+  --color-gold-500: #b6894a;
+  --color-gold-400: #c8a25a;
+  --color-gold-300: #dec088;
+  --color-gold-200: #efe0bf;
+  --color-gold-100: #f7efe0;
 
-  --color-cream-50: #fdfaf6;
-  --color-cream-100: #f9f4ed;
-  --color-cream-200: #f5eee6;
-  --color-cream-300: #ede2d6;
+  /* Warm Ivory & Travertine Stone Neutrals */
+  --color-cream-50: #faf7f2;
+  --color-cream-100: #ffffff;
+  --color-cream-200: #eae1d3;
+  --color-cream-300: #dfd3c0;
 
-  --color-forest-900: #173528;
-  --color-forest-800: #1f4434;
-  --color-forest-700: #2a4f3e;
-  --color-forest-600: #356450;
-  --color-forest-500: #437a62;
+  /* Heritage Forest Green — from SSC crest "S" & "STEPS" */
+  --color-forest-900: #0a2e1b;
+  --color-forest-800: #0d4226;
+  --color-forest-700: #115331;
+  --color-forest-600: #196b41;
+  --color-forest-500: #258554;
 
   --font-serif: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-hero: "Playfair Display", Georgia, serif;
+  --font-hero: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 /* ---------------------------------------------------------------------------
@@ -76,93 +79,93 @@
 [data-theme="noir"] {
   color-scheme: dark;
 
-  --color-cream-50: #0e2439;
-  --color-cream-100: #08192b;
-  --color-cream-200: #102b46;
-  --color-cream-300: #17334f;
+  --color-cream-50: #0d2038;
+  --color-cream-100: #061322;
+  --color-cream-200: #0f2642;
+  --color-cream-300: #163254;
 
-  --color-navy-950: #fdf8ee;
-  --color-navy-900: #f5ecdd;
-  --color-navy-800: #e6d8c3;
-  --color-navy-700: #d0bda4;
-  --color-navy-600: #b7a287;
+  --color-navy-950: #faf6ee;
+  --color-navy-900: #f3ecdf;
+  --color-navy-800: #e5dac6;
+  --color-navy-700: #cfbea3;
+  --color-navy-600: #b5a182;
 
-  --color-gold-700: #e5c891;
-  --color-gold-600: #d8b676;
-  --color-gold-100: #3a2f1d;
+  --color-gold-700: #e3c388;
+  --color-gold-600: #d1aa66;
+  --color-gold-100: #332615;
 
-  --color-forest-500: #6da98d;
-  --color-forest-600: #7fb59a;
-  --color-forest-700: #9ccbb0;
-  --color-forest-800: #b6dcc7;
+  --color-forest-500: #4ba976;
+  --color-forest-600: #60bb89;
+  --color-forest-700: #82cfa4;
+  --color-forest-800: #a6e0bf;
 
   --color-red-900: #f2b7b0;
 }
 
 /* Components that are dark in both themes keep their original palette. */
 [data-theme="noir"] .tone-dark {
-  --color-cream-50: #fdfaf6;
-  --color-cream-100: #f9f4ed;
-  --color-cream-200: #f5eee6;
-  --color-cream-300: #ede2d6;
+  --color-cream-50: #faf7f2;
+  --color-cream-100: #f3ede3;
+  --color-cream-200: #eae1d3;
+  --color-cream-300: #dfd3c0;
 
-  --color-navy-950: #071a2e;
-  --color-navy-900: #0a243d;
-  --color-navy-800: #152c4c;
-  --color-navy-700: #1e3a5f;
-  --color-navy-600: #2a4b72;
+  --color-navy-950: #061322;
+  --color-navy-900: #0b1f3a;
+  --color-navy-800: #142d52;
+  --color-navy-700: #1d3e6e;
+  --color-navy-600: #29518a;
 
-  --color-gold-700: #8f6d26;
-  --color-gold-600: #a6802f;
-  --color-gold-500: #bc9945;
-  --color-gold-400: #cdaf68;
-  --color-gold-300: #dec996;
-  --color-gold-200: #eddfc0;
-  --color-gold-100: #f6eeda;
+  --color-gold-700: #744b21;
+  --color-gold-600: #8b5a2b;
+  --color-gold-500: #b6894a;
+  --color-gold-400: #c8a25a;
+  --color-gold-300: #dec088;
+  --color-gold-200: #efe0bf;
+  --color-gold-100: #f7efe0;
 
-  --color-forest-900: #173528;
-  --color-forest-800: #1f4434;
-  --color-forest-700: #2a4f3e;
-  --color-forest-600: #356450;
-  --color-forest-500: #437a62;
+  --color-forest-900: #0a2e1b;
+  --color-forest-800: #0d4226;
+  --color-forest-700: #115331;
+  --color-forest-600: #196b41;
+  --color-forest-500: #258554;
 
   --color-red-900: #7f1d1d;
 }
 
-/* Primary actions turn to solid gold in the night theme. */
+/* Primary actions turn to solid burnished champagne gold in the night theme. */
 [data-theme="noir"] .ssc-primary {
-  border-color: rgba(205, 175, 104, 0.55);
-  background-image: linear-gradient(100deg, #a6802f 0%, #c9a45c 46%, #e0c48b 100%);
-  color: #071a2e;
-  box-shadow: 0 18px 40px -22px rgba(188, 153, 69, 0.6);
+  border-color: rgba(200, 162, 90, 0.55);
+  background-image: linear-gradient(100deg, #8b5a2b 0%, #b6894a 46%, #dec088 100%);
+  color: #061322;
+  box-shadow: 0 18px 40px -22px rgba(182, 137, 74, 0.6);
 }
 [data-theme="noir"] .ssc-primary:hover {
-  background-image: linear-gradient(100deg, #cdaf68 0%, #e3c995 55%, #f1e2bf 100%);
-  color: #071a2e;
-  box-shadow: 0 22px 46px -20px rgba(205, 175, 104, 0.65);
+  background-image: linear-gradient(100deg, #c8a25a 0%, #dec088 55%, #efe0bf 100%);
+  color: #061322;
+  box-shadow: 0 22px 46px -20px rgba(200, 162, 90, 0.65);
 }
 
 /* Price slider thumbs read as polished gold on the night surface. */
 [data-theme="noir"] .ssc-range-thumb::-webkit-slider-thumb {
-  border-color: #0e2439;
-  background-color: #d8b676;
+  border-color: #0d2038;
+  background-color: #d1aa66;
 }
 [data-theme="noir"] .ssc-range-thumb::-moz-range-thumb {
-  border-color: #0e2439;
-  background-color: #d8b676;
+  border-color: #0d2038;
+  background-color: #d1aa66;
 }
 
 /* Promo tiles use bespoke hex backgrounds in light mode; give them a night tone. */
 [data-theme="noir"] .promo-card {
-  background-color: #0d253c;
+  background-color: #0c223b;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
 }
 [data-theme="noir"] .promo-scrim {
   background-image: linear-gradient(
     to right,
-    #0d253c 0%,
-    rgba(13, 37, 60, 0.88) 55%,
-    rgba(13, 37, 60, 0) 100%
+    #0c223b 0%,
+    rgba(12, 34, 59, 0.88) 55%,
+    rgba(12, 34, 59, 0) 100%
   );
 }
 
@@ -177,16 +180,16 @@
 }
 
 .ssc-night-sky {
-  background-color: #071a2e;
+  background-color: #061322;
   background-image:
     radial-gradient(circle at 12% 22%, rgba(255, 255, 255, 0.42) 0 1px, transparent 1.6px),
     radial-gradient(circle at 68% 72%, rgba(255, 255, 255, 0.26) 0 1px, transparent 1.4px),
     radial-gradient(circle at 85% 18%, rgba(255, 255, 255, 0.4) 0 1px, transparent 1.5px),
     radial-gradient(circle at 40% 88%, rgba(255, 255, 255, 0.22) 0 1px, transparent 1.4px),
-    radial-gradient(ellipse at 18% 0%, rgba(188, 153, 69, 0.16), transparent 55%),
-    radial-gradient(ellipse at 90% 8%, rgba(42, 79, 62, 0.38), transparent 60%),
-    radial-gradient(ellipse at 50% 120%, rgba(42, 79, 62, 0.24), transparent 55%),
-    linear-gradient(180deg, #071a2e 0%, #0a243d 48%, #071a2e 100%);
+    radial-gradient(ellipse at 18% 0%, rgba(182, 137, 74, 0.16), transparent 55%),
+    radial-gradient(ellipse at 90% 8%, rgba(17, 83, 49, 0.38), transparent 60%),
+    radial-gradient(ellipse at 50% 120%, rgba(17, 83, 49, 0.24), transparent 55%),
+    linear-gradient(180deg, #061322 0%, #0b1f3a 48%, #061322 100%);
   background-size:
     240px 200px,
     320px 260px,
@@ -204,7 +207,7 @@
   inset: 0;
   background-image:
     radial-gradient(circle at 30% 35%, rgba(255, 255, 255, 0.6) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 75% 55%, rgba(236, 223, 192, 0.5) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 75% 55%, rgba(239, 224, 191, 0.5) 0 1px, transparent 1.5px),
     radial-gradient(circle at 55% 15%, rgba(255, 255, 255, 0.45) 0 1px, transparent 1.4px);
   background-size: 360px 320px, 300px 280px, 420px 360px;
   opacity: 0.5;
@@ -228,6 +231,6 @@
 }
 
 html.ssc-night {
-  background-color: #071a2e;
-  scrollbar-color: #2a4b72 #071a2e;
+  background-color: #061322;
+  scrollbar-color: #29518a #061322;
 }

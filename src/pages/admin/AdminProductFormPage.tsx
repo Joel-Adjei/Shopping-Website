@@ -1,6 +1,7 @@
 import { ArrowRight, ImagePlus, Plus, Star, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import BrandLoader from "../../components/BrandLoader";
 import { useAdminProductsStore, type ProductInput } from "../../stores/useAdminProductsStore";
 import { useUIStore } from "../../stores/useUIStore";
 import type { AdminProduct } from "../../types";
@@ -20,7 +21,6 @@ type FormState = {
   slug: string;
   description: string;
   category_id: string;
-  sku: string;
   price: string;
   compare_at_price: string;
   images: string[];
@@ -39,7 +39,6 @@ const emptyForm: FormState = {
   slug: "",
   description: "",
   category_id: "",
-  sku: "",
   price: "",
   compare_at_price: "",
   images: [],
@@ -69,7 +68,6 @@ const fromProduct = (p: AdminProduct): FormState => ({
   slug: p.slug,
   description: p.description ?? "",
   category_id: p.category_id ?? "",
-  sku: p.sku ?? "",
   price: String(p.price),
   compare_at_price: p.compare_at_price === null ? "" : String(p.compare_at_price),
   images: p.images?.length ? p.images : p.image_url ? [p.image_url] : [],
@@ -85,7 +83,7 @@ const fromProduct = (p: AdminProduct): FormState => ({
 
 const cardShell = `${panel} p-5 sm:p-6`;
 const stepNumber =
-  "bg-linear-to-r from-gold-600 to-gold-400 bg-clip-text text-[9px] font-semibold tracking-[0.1em] text-transparent";
+  "bg-linear-to-r from-gold-600 to-gold-400 bg-clip-text text-[11px] font-semibold tracking-[0.1em] text-transparent";
 const MAX_IMAGES = 8;
 const MAX_TAGS = 12;
 
@@ -125,13 +123,13 @@ function TagPicker({ value, onChange }: { value: string[]; onChange: (tags: stri
   return (
     <div className="flex flex-col gap-2.5 sm:col-span-2">
       <span className="flex items-baseline justify-between gap-3">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-navy-800/80">
+        <span className="text-xs font-semibold uppercase tracking-[0.12em] text-navy-800/85">
           Tags{" "}
-          <span className="normal-case tracking-normal text-navy-900/35">
+          <span className="normal-case tracking-normal text-navy-900/50">
             (optional, select all that apply)
           </span>
         </span>
-        <span className="text-[9px] tabular-nums text-navy-900/40">
+        <span className="text-xs tabular-nums text-navy-900/55">
           {value.length}/{MAX_TAGS}
         </span>
       </span>
@@ -141,16 +139,16 @@ function TagPicker({ value, onChange }: { value: string[]; onChange: (tags: stri
           {value.map((tag) => (
             <span
               key={tag}
-              className="inline-flex items-center gap-1.5 rounded-full bg-linear-to-r from-navy-900 via-navy-800 to-forest-800 px-3 py-1.5 text-[9px] font-medium uppercase tracking-[0.08em] text-cream-50"
+              className="inline-flex items-center gap-1.5 rounded-full bg-linear-to-r from-navy-900 via-navy-800 to-forest-800 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-cream-50"
             >
               {tag}
               <button
                 type="button"
-                className="text-cream-200/70 transition-colors hover:text-gold-300"
+                className="text-cream-200/75 transition-colors hover:text-gold-300"
                 onClick={() => toggle(tag)}
                 aria-label={`Remove tag ${tag}`}
               >
-                <X size={11} />
+                <X size={12} />
               </button>
             </span>
           ))}
@@ -164,9 +162,9 @@ function TagPicker({ value, onChange }: { value: string[]; onChange: (tags: stri
             type="button"
             disabled={atLimit}
             onClick={() => toggle(tag)}
-            className="inline-flex items-center gap-1 rounded-full border border-navy-900/10 bg-white/50 px-3 py-1.5 text-[9px] font-medium uppercase tracking-[0.08em] text-navy-900/60 transition-colors hover:border-gold-500/50 hover:text-forest-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-full border border-navy-900/15 bg-white/60 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-navy-900/75 transition-colors hover:border-gold-500/50 hover:text-forest-700 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Plus size={10} /> {tag}
+            <Plus size={11} /> {tag}
           </button>
         ))}
       </div>
@@ -309,7 +307,7 @@ function AdminProductFormPage() {
       slug: form.slug,
       description: form.description.trim() || null,
       category_id: form.category_id || null,
-      sku: form.sku.trim() || null,
+      sku: existing?.sku ?? null,
       price,
       compare_at_price: compare,
       image_url: images[0] ?? null,
@@ -342,14 +340,14 @@ function AdminProductFormPage() {
         <p>
           <Link
             to="/admin/products"
-            className="inline-flex items-center gap-2 border-b border-gold-500/50 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-navy-800 transition-colors hover:border-forest-700 hover:text-forest-700"
+            className="inline-flex items-center gap-2 border-b border-gold-500/50 pb-1 text-xs font-semibold uppercase tracking-[0.16em] text-navy-800 transition-colors hover:border-forest-700 hover:text-forest-700"
           >
             Back to products <ArrowRight size={14} />
           </Link>
         </p>
       </div>
     ) : (
-      <p className="py-3 text-[12px] text-navy-900/50">Loading product…</p>
+      <BrandLoader variant="section" />
     );
   }
 
@@ -358,10 +356,10 @@ function AdminProductFormPage() {
       <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
         <div>
           <span className={eyebrow}>SSC / CATALOGUE</span>
-          <h1 className="mb-2 mt-4 font-serif text-[clamp(2.2rem,4vw,3.2rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-navy-900">
+          <h1 className="mb-2 mt-4 font-serif text-[clamp(2.2rem,4vw,3.2rem)] font-bold leading-[1.05] tracking-[-0.04em] text-navy-900">
             {isEdit ? "Edit" : "Add a"} <em className={accentText}>product.</em>
           </h1>
-          <p className="text-[11px] text-navy-900/55">
+          <p className="text-sm text-navy-900/70">
             {isEdit ? "Changes go live in the store as soon as you save." : "New pieces appear in the store as soon as they are live."}
           </p>
         </div>
@@ -405,10 +403,6 @@ function AdminProductFormPage() {
               />
             </label>
             <label className={fieldLabel}>
-              SKU <span className="normal-case tracking-normal text-navy-900/35">(optional)</span>
-              <input className={fieldInput} value={form.sku} onChange={(e) => set("sku", e.target.value)} placeholder="AT-BLZ-001" />
-            </label>
-            <label className={`${fieldLabel} sm:col-span-2`}>
               Category
               <select className={fieldInput} value={form.category_id} onChange={(e) => set("category_id", e.target.value)}>
                 <option value="">No category</option>
@@ -420,7 +414,9 @@ function AdminProductFormPage() {
               </select>
             </label>
             <label className={`${fieldLabel} sm:col-span-2`}>
-              Description <span className="normal-case tracking-normal text-navy-900/35">(optional)</span>
+              <span>
+                Description <span className="normal-case tracking-normal text-navy-900/50">(optional)</span>
+              </span>
               <textarea
                 className={`${fieldInput} resize-y`}
                 rows={4}
@@ -444,7 +440,9 @@ function AdminProductFormPage() {
               <input className={fieldInput} required type="number" min="0" step="0.01" value={form.price} onChange={(e) => set("price", e.target.value)} placeholder="680" />
             </label>
             <label className={fieldLabel}>
-              Compare-at price <span className="normal-case tracking-normal text-navy-900/35">(optional, shows as a sale)</span>
+              <span>
+                Compare-at price <span className="normal-case tracking-normal text-navy-900/50">(optional, shows as a sale)</span>
+              </span>
               <input className={fieldInput} type="number" min="0" step="0.01" value={form.compare_at_price} onChange={(e) => set("compare_at_price", e.target.value)} placeholder="780" />
             </label>
             <label className={fieldLabel}>
@@ -453,11 +451,15 @@ function AdminProductFormPage() {
             </label>
             <div className="hidden sm:block" />
             <label className={`${fieldLabel} sm:col-span-2`}>
-              Sizes <span className="normal-case tracking-normal text-navy-900/35">(comma separated; leave blank for one size)</span>
+              <span>
+                Sizes <span className="normal-case tracking-normal text-navy-900/50">(comma separated; leave blank for one size)</span>
+              </span>
               <input className={fieldInput} value={form.sizes} onChange={(e) => set("sizes", e.target.value)} placeholder="XS, S, M, L, XL" />
             </label>
             <label className={`${fieldLabel} sm:col-span-2`}>
-              Colours <span className="normal-case tracking-normal text-navy-900/35">(comma separated)</span>
+              <span>
+                Colours <span className="normal-case tracking-normal text-navy-900/50">(comma separated)</span>
+              </span>
               <input className={fieldInput} value={form.colors} onChange={(e) => set("colors", e.target.value)} placeholder="Oat, Black" />
             </label>
           </div>
@@ -470,8 +472,8 @@ function AdminProductFormPage() {
           </div>
           <label htmlFor="product-customizable" className="flex cursor-pointer items-center justify-between gap-4 py-2.5">
             <span className="flex flex-col gap-1.5">
-              <strong className="text-[11px] font-medium text-navy-900">Customisable</strong>
-              <small className="text-[9px] leading-relaxed text-navy-900/50">
+              <strong className="text-sm font-medium text-navy-900">Customisable</strong>
+              <small className="text-xs leading-relaxed text-navy-900/65">
                 Shows a textarea on the product page so shoppers can describe the customisation.
               </small>
             </span>
@@ -491,7 +493,7 @@ function AdminProductFormPage() {
               >
                 <span
                   className={`h-5 w-5 rounded-full bg-white shadow transition-transform ${
-                    form.customization_enabled ? "translate-x-[22px]" : "translate-x-0"
+                    form.customization_enabled ? "translate-x-5" : "translate-x-0"
                   }`}
                 />
               </span>
@@ -499,7 +501,9 @@ function AdminProductFormPage() {
           </label>
           {form.customization_enabled && (
             <label className={`${fieldLabel} mt-2`}>
-              Prompt <span className="normal-case tracking-normal text-navy-900/35">(shown above the text field)</span>
+              <span>
+                Prompt <span className="normal-case tracking-normal text-navy-900/50">(shown above the text field)</span>
+              </span>
               <input
                 className={fieldInput}
                 maxLength={80}
@@ -515,7 +519,7 @@ function AdminProductFormPage() {
           <div className="mb-5 flex items-center gap-3 border-b border-navy-900/10 pb-4">
             <span className={stepNumber}>04</span>
             <h2 className={cardTitle}>Images</h2>
-            <span className="ml-auto text-[9px] tabular-nums text-navy-900/40">
+            <span className="ml-auto text-xs tabular-nums text-navy-900/55">
               {form.images.length}/{MAX_IMAGES}
             </span>
           </div>
@@ -534,26 +538,26 @@ function AdminProductFormPage() {
                       alt={`Product image ${index + 1}`}
                     />
                     {index === 0 && (
-                      <span className="absolute left-2 top-2 bg-navy-950/80 px-2 py-1 text-[7px] font-semibold uppercase tracking-[0.14em] text-cream-50 backdrop-blur-sm">
+                      <span className="absolute left-2 top-2 bg-navy-950/80 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-cream-50 backdrop-blur-sm">
                         Cover
                       </span>
                     )}
                   </div>
-                  <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-navy-950/75 p-1.5 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+                  <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-1 bg-navy-950/75 p-2 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                     {index > 0 ? (
                       <button
                         type="button"
-                        className="inline-flex items-center gap-1 text-[8px] font-semibold uppercase tracking-[0.1em] text-cream-100 transition-colors hover:text-gold-300"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-cream-100 transition-colors hover:text-gold-300"
                         onClick={() => makeCover(url)}
                       >
-                        <Star size={11} /> Cover
+                        <Star size={12} /> Cover
                       </button>
                     ) : (
                       <span />
                     )}
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 text-[8px] font-semibold uppercase tracking-[0.1em] text-cream-100 transition-colors hover:text-red-300"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-cream-100 transition-colors hover:text-red-300"
                       onClick={() => removeImage(url)}
                       aria-label={`Remove image ${index + 1}`}
                     >
@@ -563,10 +567,10 @@ function AdminProductFormPage() {
                 </figure>
               ))}
               {form.images.length < MAX_IMAGES && (
-                <label className="grid aspect-[4/5] cursor-pointer place-items-center rounded-sm border border-dashed border-navy-900/20 bg-cream-100 text-navy-900/40 transition-colors hover:border-gold-500 hover:text-navy-900/70">
+                <label className="grid aspect-[4/5] cursor-pointer place-items-center rounded-sm border border-dashed border-navy-900/20 bg-cream-100 text-navy-900/55 transition-colors hover:border-gold-500 hover:text-navy-900/80">
                   <span className="flex flex-col items-center gap-2 px-2 text-center">
                     <ImagePlus size={20} />
-                    <span className="text-[8px] font-semibold uppercase tracking-[0.12em]">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.12em]">
                       {uploading ? `Uploading ${uploading}…` : "Add images"}
                     </span>
                   </span>
@@ -585,9 +589,9 @@ function AdminProductFormPage() {
               )}
             </div>
           ) : (
-            <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-sm border border-dashed border-navy-900/20 bg-cream-100 px-4 py-10 text-navy-900/40 transition-colors hover:border-gold-500 hover:text-navy-900/70">
+            <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-sm border border-dashed border-navy-900/20 bg-cream-100 px-4 py-10 text-navy-900/55 transition-colors hover:border-gold-500 hover:text-navy-900/80">
               <ImagePlus size={22} />
-              <span className="text-center text-[9px] font-semibold uppercase tracking-[0.12em]">
+              <span className="text-center text-xs font-semibold uppercase tracking-[0.12em]">
                 {uploading ? `Uploading ${uploading}…` : `Upload up to ${MAX_IMAGES} images`}
               </span>
               <input
@@ -630,7 +634,7 @@ function AdminProductFormPage() {
               Add image
             </button>
           </div>
-          <p className="mt-3 text-[9px] leading-relaxed text-navy-900/45">
+          <p className="mt-3 text-xs leading-relaxed text-navy-900/60">
             The first image is the cover used on the shop grid. Choose “Cover” on any image to
             move it to the front.
           </p>
@@ -644,21 +648,21 @@ function AdminProductFormPage() {
           <label className="flex cursor-pointer items-start gap-3 py-2.5">
             <input className="mt-1 h-4 w-4 accent-forest-700" type="checkbox" checked={form.is_active} onChange={(e) => set("is_active", e.target.checked)} />
             <span className="flex flex-col gap-1.5">
-              <strong className="text-[11px] font-medium text-navy-900">Live in the store</strong>
-              <small className="text-[9px] leading-relaxed text-navy-900/50">Untick to hide it from shoppers while keeping the record.</small>
+              <strong className="text-sm font-medium text-navy-900">Live in the store</strong>
+              <small className="text-xs leading-relaxed text-navy-900/65">Untick to hide it from shoppers while keeping the record.</small>
             </span>
           </label>
           <label className="flex cursor-pointer items-start gap-3 py-2.5">
             <input className="mt-1 h-4 w-4 accent-forest-700" type="checkbox" checked={form.is_featured} onChange={(e) => set("is_featured", e.target.checked)} />
             <span className="flex flex-col gap-1.5">
-              <strong className="text-[11px] font-medium text-navy-900">Featured</strong>
-              <small className="text-[9px] leading-relaxed text-navy-900/50">Featured pieces are shown first on the home page.</small>
+              <strong className="text-sm font-medium text-navy-900">Featured</strong>
+              <small className="text-xs leading-relaxed text-navy-900/65">Featured pieces are shown first on the home page.</small>
             </span>
           </label>
         </section>
 
         {error && (
-          <div className="rounded-sm border border-red-900/20 bg-red-900/5 p-3 text-[10px] leading-relaxed text-red-900/80" role="alert">
+          <div className="rounded-sm border border-red-900/20 bg-red-900/5 p-3 text-xs leading-relaxed text-red-900/85" role="alert">
             {error}
           </div>
         )}

@@ -75,9 +75,9 @@ export default function DealsOfTheDay() {
               <span className={eyebrowLine} />
               TODAY ONLY
             </span>
-            <h2 className="mt-4 font-serif text-[clamp(2.2rem,4.4vw,3.1rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-cream-50">
+            <h2 className="mt-4 font-serif text-[clamp(2.2rem,4.4vw,3.1rem)] font-bold leading-[1.02] tracking-[-0.04em] text-cream-50">
               Deals of the{" "}
-              <em className="font-hero font-normal italic text-gold-300">day.</em>
+              <em className="font-serif font-bold italic text-gold-300">day.</em>
             </h2>
 
             <div className="mt-5 flex items-center gap-1.5" role="timer" aria-label="Time left today">
@@ -88,7 +88,7 @@ export default function DealsOfTheDay() {
                     <span className="block text-[19px] font-semibold leading-none tabular-nums text-cream-50">
                       {unit.value}
                     </span>
-                    <span className="mt-1 block text-[7px] uppercase tracking-[0.18em] text-cream-200/45">
+                    <span className="mt-1 block text-[11px] uppercase tracking-[0.14em] text-cream-200/65">
                       {unit.label}
                     </span>
                   </div>
@@ -96,7 +96,7 @@ export default function DealsOfTheDay() {
               ))}
             </div>
 
-            <p className="mt-5 max-w-[240px] text-[10.5px] leading-[1.85] text-cream-200/55">
+            <p className="mt-5 max-w-[270px] text-sm leading-[1.75] text-cream-200/75">
               A short list of pieces at their best price. When the clock resets, so does the edit.
             </p>
 
@@ -157,24 +157,24 @@ export default function DealsOfTheDay() {
                         alt={product.name}
                       />
                       {discount !== null && (
-                        <span className="absolute left-2 top-2 bg-forest-700 px-1.5 py-1 text-[7px] font-semibold uppercase tracking-[0.12em] text-cream-50">
+                        <span className="absolute left-2 top-2 bg-forest-700 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-cream-50">
                           −{discount}%
                         </span>
                       )}
                     </div>
                     <div className="px-0.5 pb-1 pt-3">
-                      <p className="truncate text-[11px] font-medium text-navy-900" title={product.name}>
+                      <p className="truncate text-sm font-medium text-navy-900" title={product.name}>
                         {product.name}
                       </p>
-                      <p className="mt-1 line-clamp-2 min-h-[25px] text-[8.5px] leading-relaxed text-navy-900/45">
+                      <p className="mt-1 line-clamp-2 min-h-[34px] text-xs leading-relaxed text-navy-900/65">
                         {product.description ?? category ?? "A considered piece"}
                       </p>
                       <div className="mt-2.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                        <strong className="text-[10.5px] font-semibold tabular-nums text-navy-900">
+                        <strong className="text-sm font-semibold tabular-nums text-navy-900">
                           {money(product.price)}
                         </strong>
                         {product.compare_at_price && product.compare_at_price > product.price && (
-                          <del className="text-[8px] tabular-nums text-navy-900/40">
+                          <del className="text-xs tabular-nums text-navy-900/50">
                             {money(product.compare_at_price)}
                           </del>
                         )}

@@ -67,11 +67,11 @@ const thumbClasses =
 function FilterGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <details open className="group border-t border-navy-900/10 py-4">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[9px] font-semibold uppercase tracking-[0.16em] text-navy-900/70 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-navy-900/80 [&::-webkit-details-marker]:hidden">
         {title}
         <ChevronDown
-          size={13}
-          className="shrink-0 text-navy-900/40 transition-transform duration-200 group-open:rotate-180"
+          size={14}
+          className="shrink-0 text-navy-900/50 transition-transform duration-200 group-open:rotate-180"
         />
       </summary>
       <div className="pt-3.5">{children}</div>
@@ -101,32 +101,32 @@ function CheckRow({
     >
       <span className="flex min-w-0 items-center gap-2.5">
         <span
-          className={`grid h-3.5 w-3.5 shrink-0 place-items-center rounded-[2px] border transition-colors ${
+          className={`grid h-4 w-4 shrink-0 place-items-center rounded-[2px] border transition-colors ${
             checked
               ? "border-forest-700 bg-forest-700 text-cream-50"
               : "border-navy-900/25 bg-cream-50/60"
           }`}
         >
-          {checked && <Check size={10} strokeWidth={3} />}
+          {checked && <Check size={11} strokeWidth={3} />}
         </span>
         {swatch && (
           <span
             aria-hidden="true"
-            className="h-2.5 w-2.5 shrink-0 rounded-full border border-navy-900/15"
+            className="h-3 w-3 shrink-0 rounded-full border border-navy-900/15"
             style={{ backgroundColor: swatch }}
           />
         )}
         <span
-          className={`truncate text-[10.5px] transition-colors ${
+          className={`truncate text-sm transition-colors ${
             checked
               ? "font-medium text-forest-700"
-              : "text-navy-900/65 group-hover/row:text-navy-900"
+              : "text-navy-900/75 group-hover/row:text-navy-900"
           }`}
         >
           {label}
         </span>
       </span>
-      <span className="shrink-0 text-[8.5px] tabular-nums text-navy-900/35">{count}</span>
+      <span className="shrink-0 text-xs tabular-nums text-navy-900/50">{count}</span>
     </button>
   );
 }
@@ -142,20 +142,20 @@ function ToggleRow({
 }) {
   return (
     <div className="flex items-center justify-between gap-3 py-1.5">
-      <span className="text-[10.5px] text-navy-900/65">{label}</span>
+      <span className="text-sm text-navy-900/75">{label}</span>
       <button
         type="button"
         role="switch"
         aria-checked={checked}
         aria-label={label}
         onClick={onChange}
-        className={`relative h-5 w-9 shrink-0 rounded-full transition-colors duration-200 ${focusRing} ${
-          checked ? "bg-forest-700" : "bg-navy-900/15"
+        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 ${focusRing} ${
+          checked ? "bg-forest-700" : "bg-navy-900/20"
         }`}
       >
         <span
-          className={`absolute top-0.5 h-4 w-4 rounded-full bg-cream-50 shadow transition-transform duration-200 ${
-            checked ? "translate-x-[18px]" : "translate-x-0.5"
+          className={`h-4 w-4 rounded-full bg-cream-50 shadow-sm transition-transform duration-200 ${
+            checked ? "translate-x-4" : "translate-x-0"
           }`}
         />
       </button>
@@ -246,11 +246,11 @@ export default function ShopFilters({
   return (
     <div>
       <div className="flex items-center justify-between gap-3 border-b border-navy-900/10 pb-4">
-        <span className="flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.18em] text-navy-900">
-          <SlidersHorizontal size={14} className="text-gold-600" />
+        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-navy-900">
+          <SlidersHorizontal size={15} className="text-gold-600" />
           Filters
           {activeCount > 0 && (
-            <span className="grid h-4 min-w-4 place-items-center rounded-full bg-forest-700 px-1 text-[8px] text-cream-50">
+            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-forest-700 px-1 text-[11px] text-cream-50">
               {activeCount}
             </span>
           )}
@@ -259,7 +259,7 @@ export default function ShopFilters({
           <button
             type="button"
             onClick={reset}
-            className={`text-[8.5px] uppercase tracking-[0.12em] text-navy-900/45 underline-offset-4 transition-colors hover:text-forest-700 hover:underline ${focusRing}`}
+            className={`text-xs font-medium uppercase tracking-[0.12em] text-navy-900/60 underline-offset-4 transition-colors hover:text-forest-700 hover:underline ${focusRing}`}
           >
             Clear all
           </button>
@@ -276,25 +276,25 @@ export default function ShopFilters({
           >
             <span className="flex items-center gap-2.5">
               <span
-                className={`grid h-3.5 w-3.5 place-items-center rounded-full border ${
+                className={`grid h-4 w-4 place-items-center rounded-full border ${
                   category === ALL_CATEGORIES ? "border-forest-700" : "border-navy-900/25"
                 }`}
               >
                 {category === ALL_CATEGORIES && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-forest-700" />
+                  <span className="h-2 w-2 rounded-full bg-forest-700" />
                 )}
               </span>
               <span
-                className={`text-[10.5px] ${
+                className={`text-sm ${
                   category === ALL_CATEGORIES
                     ? "font-medium text-forest-700"
-                    : "text-navy-900/65 group-hover/row:text-navy-900"
+                    : "text-navy-900/75 group-hover/row:text-navy-900"
                 }`}
               >
                 All pieces
               </span>
             </span>
-            <span className="text-[8.5px] tabular-nums text-navy-900/35">{products.length}</span>
+            <span className="text-xs tabular-nums text-navy-900/50">{products.length}</span>
           </button>
           {categories.map((item) => (
             <button
@@ -306,25 +306,25 @@ export default function ShopFilters({
             >
               <span className="flex items-center gap-2.5">
                 <span
-                  className={`grid h-3.5 w-3.5 place-items-center rounded-full border ${
+                  className={`grid h-4 w-4 place-items-center rounded-full border ${
                     category === item.id ? "border-forest-700" : "border-navy-900/25"
                   }`}
                 >
                   {category === item.id && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-forest-700" />
+                    <span className="h-2 w-2 rounded-full bg-forest-700" />
                   )}
                 </span>
                 <span
-                  className={`text-[10.5px] ${
+                  className={`text-sm ${
                     category === item.id
                       ? "font-medium text-forest-700"
-                      : "text-navy-900/65 group-hover/row:text-navy-900"
+                      : "text-navy-900/75 group-hover/row:text-navy-900"
                   }`}
                 >
                   {item.name}
                 </span>
               </span>
-              <span className="text-[8.5px] tabular-nums text-navy-900/35">{item.count}</span>
+              <span className="text-xs tabular-nums text-navy-900/50">{item.count}</span>
             </button>
           ))}
         </div>
@@ -364,7 +364,7 @@ export default function ShopFilters({
                 className={thumbClasses}
               />
             </div>
-            <div className="mt-3 flex items-center justify-between text-[9px] tabular-nums text-navy-900/55">
+            <div className="mt-3 flex items-center justify-between text-xs tabular-nums text-navy-900/70">
               <span>{priceLabel(rangeMin)}</span>
               <span>{priceLabel(rangeMax)}</span>
             </div>
@@ -383,10 +383,10 @@ export default function ShopFilters({
                   type="button"
                   onClick={() => toggleSize(item.value)}
                   aria-pressed={selected}
-                  className={`min-w-[34px] rounded-sm border px-2 py-1.5 text-[9px] transition-colors ${focusRing} ${
+                  className={`min-w-[38px] rounded-sm border px-2.5 py-1.5 text-xs transition-colors ${focusRing} ${
                     selected
                       ? "border-navy-900 bg-navy-900 text-cream-50"
-                      : "border-navy-900/15 bg-cream-50/50 text-navy-900/65 hover:border-gold-500/60 hover:text-navy-900"
+                      : "border-navy-900/15 bg-cream-50/50 text-navy-900/75 hover:border-gold-500/60 hover:text-navy-900"
                   }`}
                 >
                   {item.value}
@@ -446,7 +446,7 @@ export default function ShopFilters({
       </FilterGroup>
 
       {search && (
-        <p className="mt-3 truncate text-[9px] text-navy-900/45">
+        <p className="mt-3 truncate text-xs text-navy-900/65">
           Searching “{search}”
         </p>
       )}
@@ -455,7 +455,7 @@ export default function ShopFilters({
         <button
           type="button"
           onClick={onDone}
-          className={`ssc-primary mt-5 w-full rounded-full bg-linear-to-r from-navy-900 via-navy-800 to-forest-800 px-5 py-3 text-[9px] font-semibold uppercase tracking-[0.16em] text-cream-50 transition-opacity hover:opacity-90 ${focusRing}`}
+          className={`ssc-primary mt-5 w-full rounded-full bg-linear-to-r from-navy-900 via-navy-800 to-forest-800 px-5 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-cream-50 transition-opacity hover:opacity-90 ${focusRing}`}
         >
           Show {resultCount ?? 0} piece{(resultCount ?? 0) === 1 ? "" : "s"}
         </button>

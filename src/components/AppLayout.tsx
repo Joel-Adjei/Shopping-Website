@@ -41,10 +41,10 @@ export default function AppLayout() {
     const meta = document.querySelector('meta[name="theme-color"]')
     const dark = tone === 'noir'
     root.classList.toggle('ssc-night', dark)
-    meta?.setAttribute('content', dark ? '#071a2e' : '#f7f4ef')
+    meta?.setAttribute('content', dark ? '#061322' : '#ffffff')
     return () => {
       root.classList.remove('ssc-night')
-      meta?.setAttribute('content', '#f7f4ef')
+      meta?.setAttribute('content', '#ffffff')
     }
   }, [tone])
 
@@ -61,10 +61,10 @@ export default function AppLayout() {
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={routeKey}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.3, ease: [0.22, 0.61, 0.36, 1] }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.28, ease: [0.22, 0.61, 0.36, 1] }}
         >
           {outlet}
         </motion.div>

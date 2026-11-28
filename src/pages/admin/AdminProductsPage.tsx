@@ -1,6 +1,7 @@
 import { Package, Plus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import BrandLoader from "../../components/BrandLoader";
 import { useAdminProductsStore } from "../../stores/useAdminProductsStore";
 import { useUIStore } from "../../stores/useUIStore";
 import { money } from "../../util/export";
@@ -56,10 +57,10 @@ function AdminProductsPage() {
       <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
         <div>
           <span className={eyebrow}>SSC / CATALOGUE</span>
-          <h1 className="mb-2 mt-4 font-serif text-[clamp(2.2rem,4vw,3.2rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-navy-900">
+          <h1 className="mb-2 mt-4 font-serif text-[clamp(2.2rem,4vw,3.2rem)] font-bold leading-[1.05] tracking-[-0.04em] text-navy-900">
             Your <em className={accentText}>products.</em>
           </h1>
-          <p className="text-[11px] text-navy-900/55">Add, edit, hide or remove the pieces in your store.</p>
+          <p className="text-sm text-navy-900/70">Add, edit, hide or remove the pieces in your store.</p>
         </div>
         <Link to="/admin/products/new" className={btnPrimary}>
           <Plus size={15} /> Add product
@@ -70,7 +71,7 @@ function AdminProductsPage() {
         <div className="mb-5 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <span className={eyebrow}>{products.length} IN CATALOGUE</span>
-            <h2 className="mt-2 font-serif text-[25px] font-semibold text-navy-900 sm:text-[27px]">All products</h2>
+            <h2 className="mt-2 font-serif text-[25px] font-bold text-navy-900 sm:text-[27px]">All products</h2>
           </div>
           <input
             className={`${fieldInput} w-full sm:w-[min(260px,100%)]`}
@@ -83,11 +84,11 @@ function AdminProductsPage() {
         </div>
 
         {(error || actionError) && (
-          <div className="mb-4 rounded-sm border border-red-900/20 bg-red-900/5 p-3 text-[10px] leading-relaxed text-red-900/80" role="alert">
+          <div className="mb-4 rounded-sm border border-red-900/20 bg-red-900/5 p-3 text-xs leading-relaxed text-red-900/85" role="alert">
             {error || actionError}
           </div>
         )}
-        {loading && !products.length && <p className="py-3 text-[12px] text-navy-900/50">Loading products…</p>}
+        {loading && !products.length && <BrandLoader variant="inline" />}
 
         {visible.length ? (
           <div className="overflow-x-auto">
@@ -112,7 +113,7 @@ function AdminProductsPage() {
                         </div>
                         <div>
                           <strong className="font-medium text-navy-900">{p.name}</strong>
-                          <small className="mt-1 block text-[9px] text-navy-900/40">{p.sku || p.slug}</small>
+                          <small className="mt-1 block text-xs text-navy-900/55">{p.sku || p.slug}</small>
                         </div>
                       </div>
                     </td>
@@ -141,7 +142,7 @@ function AdminProductsPage() {
                       </span>
                     </td>
                     <td className={tableCell}>
-                      <div className="flex justify-end gap-4 text-[10px]">
+                      <div className="flex justify-end gap-4 text-xs">
                         <Link
                           className="border-b border-gold-500/50 pb-0.5 text-navy-800 transition-colors hover:border-forest-700 hover:text-forest-700"
                           to={`/admin/products/${p.id}/edit`}
@@ -169,12 +170,12 @@ function AdminProductsPage() {
           </div>
         ) : (
           !loading && (
-            <div className="px-3 py-12 text-center text-navy-900/50">
+            <div className="px-3 py-12 text-center text-navy-900/65">
               <Package size={26} className="mx-auto mb-4 text-gold-500" />
               <h3 className="mb-2 font-serif text-[23px] font-semibold text-navy-900">
                 {products.length ? "No products match your search." : "Your catalogue is empty."}
               </h3>
-              <p className="text-[10px]">
+              <p className="text-xs">
                 {products.length ? "Try a different name or SKU." : "Add your first piece to see it in the store."}
               </p>
             </div>

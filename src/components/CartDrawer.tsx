@@ -43,7 +43,7 @@ export default function CartDrawer() {
           <div>
             <span className={eyebrow}>YOUR SELECTION</span>
             <h2 className="mt-2 font-serif text-[31px] font-semibold tracking-[-0.03em] text-navy-900">
-              Your bag <span className="font-sans text-[12px] text-navy-900/45">({cartCount})</span>
+              Your bag <span className="font-sans text-sm text-navy-900/60">({cartCount})</span>
             </h2>
           </div>
           <button
@@ -60,10 +60,10 @@ export default function CartDrawer() {
             <span className="mb-5 grid h-16 w-16 place-items-center rounded-full bg-linear-to-br from-cream-200 to-gold-100 text-forest-600">
               <ShoppingBag size={30} strokeWidth={1.2} />
             </span>
-            <h3 className="max-w-[250px] font-serif text-[25px] font-semibold leading-snug text-navy-900">
+            <h3 className="max-w-[260px] font-serif text-[25px] font-semibold leading-snug text-navy-900">
               A little room for something good.
             </h3>
-            <p className="mb-6 mt-2.5 max-w-[260px] text-[11px] leading-relaxed text-navy-900/55">
+            <p className="mb-6 mt-2.5 max-w-[280px] text-sm leading-relaxed text-navy-900/65">
               Your bag is waiting for its first considered piece.
             </p>
             <button
@@ -78,7 +78,7 @@ export default function CartDrawer() {
           </div>
         ) : (
           <>
-            <div className="flex flex-col gap-2.5 border-b border-navy-900/10 py-5 text-[10px] text-navy-900/60">
+            <div className="flex flex-col gap-2.5 border-b border-navy-900/10 py-5 text-xs text-navy-900/75">
               <span>Complimentary delivery over {money(FREE_DELIVERY_THRESHOLD).replace('.00', '')}</span>
               <div className="h-1 overflow-hidden rounded-full bg-navy-900/10">
                 <span
@@ -86,7 +86,7 @@ export default function CartDrawer() {
                   style={{ width: `${Math.min(100, (subtotal / FREE_DELIVERY_THRESHOLD) * 100)}%` }}
                 />
               </div>
-              <small className="text-[9px] text-navy-900/45">
+              <small className="text-xs text-navy-900/60">
                 {subtotal >= FREE_DELIVERY_THRESHOLD
                   ? 'Your delivery is on us.'
                   : `${money(FREE_DELIVERY_THRESHOLD - subtotal)} away from complimentary delivery`}
@@ -104,32 +104,32 @@ export default function CartDrawer() {
                       alt=""
                     />
                     <div className="flex flex-col items-start gap-1.5">
-                      <h3 className="my-0.5 text-[11px] font-medium text-navy-900">{line.product.name}</h3>
-                      <span className="text-[9px] text-navy-900/50">
+                      <h3 className="my-0.5 text-sm font-medium text-navy-900">{line.product.name}</h3>
+                      <span className="text-xs text-navy-900/65">
                         {line.color} · {line.size}
                       </span>
                       {line.customization && (
-                        <span className="text-[9px] leading-snug text-gold-700">
+                        <span className="text-xs leading-snug text-gold-700">
                           Personalised · “{line.customization}”
                         </span>
                       )}
-                      <strong className="mt-0.5 text-[10px] font-medium text-navy-900">{money(line.product.price * line.quantity)}</strong>
-                      <div className="mt-1 inline-flex items-center gap-3 rounded-full border border-navy-900/10 bg-cream-50/50 px-2 py-0.5">
+                      <strong className="mt-0.5 text-sm font-semibold text-navy-900">{money(line.product.price * line.quantity)}</strong>
+                      <div className="mt-1 inline-flex items-center gap-3 rounded-full border border-navy-900/10 bg-cream-50/50 px-2.5 py-0.5">
                         <button className="grid place-items-center p-0.5 text-navy-800 transition-colors hover:text-forest-700" onClick={() => changeQuantity(key, -1)} aria-label="Decrease quantity">
                           <Minus size={13} />
                         </button>
-                        <span className="text-[10px] text-navy-900">{line.quantity}</span>
+                        <span className="text-xs font-medium text-navy-900">{line.quantity}</span>
                         <button className="grid place-items-center p-0.5 text-navy-800 transition-colors hover:text-forest-700" onClick={() => changeQuantity(key, 1)} aria-label="Increase quantity">
                           <Plus size={13} />
                         </button>
                       </div>
                     </div>
                     <button
-                      className="self-start text-navy-900/35 transition-colors hover:text-red-900/70"
+                      className="self-start text-navy-900/45 transition-colors hover:text-red-900/80"
                       aria-label="Remove item"
                       onClick={() => removeItem(key)}
                     >
-                      <X size={15} />
+                      <X size={16} />
                     </button>
                   </div>
                 )
@@ -137,11 +137,11 @@ export default function CartDrawer() {
             </div>
 
             <div className="mt-4 rounded-sm border border-gold-500/20 bg-linear-to-br from-cream-200 via-cream-100 to-gold-100/60 p-4">
-              <div className="flex justify-between text-[12px] text-navy-900">
+              <div className="flex justify-between text-[15px] text-navy-900">
                 <span>Subtotal</span>
-                <strong className="font-medium">{money(subtotal)}</strong>
+                <strong className="font-semibold">{money(subtotal)}</strong>
               </div>
-              <small className="mb-4 mt-2.5 block text-[9px] leading-relaxed text-navy-900/50">
+              <small className="mb-4 mt-2.5 block text-xs leading-relaxed text-navy-900/65">
                 Delivery and any applicable fees are calculated at checkout.
               </small>
               <button
@@ -153,7 +153,7 @@ export default function CartDrawer() {
               >
                 Continue to checkout <ArrowRight size={16} />
               </button>
-              <span className="mt-3.5 flex items-center justify-center gap-1.5 text-[9px] text-navy-900/45">
+              <span className="mt-3.5 flex items-center justify-center gap-1.5 text-xs text-navy-900/60">
                 <ShieldCheck size={14} /> Secure checkout
               </span>
             </div>

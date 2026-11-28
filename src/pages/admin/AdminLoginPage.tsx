@@ -42,29 +42,29 @@ function AdminLoginPage() {
             <div className="pointer-events-none absolute -right-16 top-0 h-56 w-56 rounded-full bg-gold-500/20 blur-3xl" />
             <div className="relative z-10">
               <span className={`${eyebrow} text-gold-300`}>BEHIND THE EDIT</span>
-              <h1 className="my-5 font-serif text-[40px] font-semibold leading-[1.07] tracking-[-0.045em] text-cream-50 lg:text-[49px]">
+              <h1 className="my-5 font-serif text-[40px] font-bold leading-[1.07] tracking-[-0.045em] text-cream-50 lg:text-[49px]">
                 Good taste
                 <br />
                 needs{" "}
-                <em className="bg-linear-to-r from-gold-300 via-gold-400 to-gold-500 bg-clip-text font-hero font-normal italic text-transparent">
+                <em className="bg-linear-to-r from-gold-300 via-gold-400 to-gold-500 bg-clip-text font-serif font-bold italic text-transparent">
                   good care.
                 </em>
               </h1>
-              <p className="max-w-[260px] text-[11px] leading-[1.9] text-cream-200/70 sm:max-w-[300px]">
+              <p className="max-w-[280px] text-sm leading-[1.75] text-cream-200/80 sm:max-w-[320px]">
                 Your private space to manage the pieces, the orders and the
                 details that make Stylish Steps Collection.
               </p>
-              <div className="mt-6 text-[8px] uppercase tracking-[0.17em] text-cream-200/45 lg:mt-12">
+              <div className="mt-6 text-[11px] uppercase tracking-[0.16em] text-cream-200/65 lg:mt-12">
                 SSC STUDIO · ACCRA
               </div>
             </div>
           </div>
           <form className="flex flex-col justify-center gap-4 p-7 sm:p-10 lg:p-12" onSubmit={submit}>
             <span className={eyebrow}>WELCOME BACK</span>
-            <h2 className="font-serif text-[32px] font-semibold tracking-[-0.03em] text-navy-900 lg:text-[35px]">
+            <h2 className="font-serif text-[32px] font-bold tracking-[-0.03em] text-navy-900 lg:text-[35px]">
               Admin sign in
             </h2>
-            <p className="-mt-2 mb-1 text-[11px] text-navy-900/55">
+            <p className="-mt-2 mb-1 text-sm text-navy-900/70">
               Sign in to access your store dashboard.
             </p>
             <label className={fieldLabel}>
@@ -105,7 +105,7 @@ function AdminLoginPage() {
             </div>
             {message && (
               <div
-                className="rounded-sm border border-red-900/20 bg-red-900/5 p-3 text-[10px] leading-relaxed text-red-900/80"
+                className="rounded-sm border border-red-900/20 bg-red-900/5 p-3 text-xs leading-relaxed text-red-900/85"
                 role="alert"
               >
                 {message}
@@ -114,7 +114,7 @@ function AdminLoginPage() {
             <button className={`${btnPrimary} mt-1 w-full justify-between`} disabled={loading}>
               {loading ? "Signing in…" : "Enter your dashboard"} <ArrowRight size={16} />
             </button>
-            <small className="mt-1 text-[9px] leading-relaxed text-navy-900/40">
+            <small className="mt-1 text-xs leading-relaxed text-navy-900/55">
               Admin accounts should be provisioned securely in Supabase Auth.
               Public sign-up is not enabled here.
             </small>

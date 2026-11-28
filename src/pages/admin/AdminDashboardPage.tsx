@@ -28,42 +28,42 @@ function AdminDashboardPage() {
         <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <span className={eyebrow}>SSC / OPERATIONS</span>
-            <h1 className="mb-2 mt-4 font-serif text-[clamp(2.2rem,4vw,3.2rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-navy-900">
+            <h1 className="mb-2 mt-4 font-serif text-[clamp(2.2rem,4vw,3.2rem)] font-bold leading-[1.05] tracking-[-0.04em] text-navy-900">
               Good morning, <em className={accentText}>admin.</em>
             </h1>
-            <p className="text-[11px] text-navy-900/55">Here is what is happening with your store.</p>
+            <p className="text-sm text-navy-900/70">Here is what is happening with your store.</p>
           </div>
         </div>
         <div className="my-8 grid gap-3 sm:grid-cols-3 sm:gap-3.5">
           <div className="flex flex-col gap-3 rounded-sm bg-linear-to-br from-navy-950 via-navy-900 to-forest-800 p-5 text-cream-100 shadow-[0_24px_50px_-36px_rgba(7,26,46,0.9)]">
-            <span className="text-[8px] uppercase tracking-[0.16em] text-cream-200/55">ORDERS LOADED</span>
+            <span className="text-[11px] uppercase tracking-[0.14em] text-cream-200/75">ORDERS LOADED</span>
             <strong className="font-serif text-[33px] font-semibold leading-none text-cream-50">{orders.length}</strong>
-            <small className="text-[9px] text-cream-200/45">Most recent 30 orders</small>
+            <small className="text-xs text-cream-200/65">Most recent 30 orders</small>
           </div>
           <div className="flex flex-col gap-3 rounded-sm border border-gold-500/30 bg-linear-to-br from-gold-600 via-gold-500 to-gold-300 p-5 text-navy-950 shadow-[0_24px_50px_-36px_rgba(166,128,47,0.9)]">
-            <span className="text-[8px] uppercase tracking-[0.16em] text-navy-950/55">AWAITING ACTION</span>
+            <span className="text-[11px] uppercase tracking-[0.14em] text-navy-950/75">AWAITING ACTION</span>
             <strong className="font-serif text-[33px] font-semibold leading-none text-navy-950">
               {orders.filter((o) => o.order_status === "pending").length}
             </strong>
-            <small className="text-[9px] text-navy-950/50">Pending orders</small>
+            <small className="text-xs text-navy-950/70">Pending orders</small>
           </div>
           <div className="flex flex-col gap-3 rounded-sm border border-white/10 bg-linear-to-br from-forest-700 via-forest-600 to-navy-800 p-5 text-cream-100 shadow-[0_24px_50px_-36px_rgba(23,53,40,0.9)]">
-            <span className="text-[8px] uppercase tracking-[0.16em] text-cream-200/55">CONNECTION</span>
+            <span className="text-[11px] uppercase tracking-[0.14em] text-cream-200/75">CONNECTION</span>
             <strong className="py-1.5 font-sans text-[19px] font-medium text-gold-300">Live</strong>
-            <small className="text-[9px] text-cream-200/45">Supabase session active</small>
+            <small className="text-xs text-cream-200/65">Supabase session active</small>
           </div>
         </div>
         <div className={`${panel} p-4 sm:p-6`}>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <span className={eyebrow}>THE DAILY DETAIL</span>
-              <h2 className="mt-2 font-serif text-[25px] font-semibold text-navy-900 sm:text-[27px]">Recent orders</h2>
+              <h2 className="mt-2 font-serif text-[25px] font-bold text-navy-900 sm:text-[27px]">Recent orders</h2>
             </div>
             <button className={btnSecondary} onClick={() => void fetchOrders()}>
               Refresh <ArrowRight size={15} />
             </button>
           </div>
-          {message && <p className="py-3 text-[12px] text-navy-900/50">{message}</p>}
+          {message && <p className="py-3 text-sm text-navy-900/65">{message}</p>}
           {orders.length ? (
             <div className="overflow-x-auto">
               <table className="w-full border-collapse whitespace-nowrap text-left">
@@ -94,12 +94,12 @@ function AdminDashboardPage() {
               </table>
             </div>
           ) : (
-            <div className="px-3 py-12 text-center text-navy-900/50">
+            <div className="px-3 py-12 text-center text-navy-900/65">
               <Package size={26} className="mx-auto mb-4 text-gold-500" />
               <h3 className="mb-2 font-serif text-[23px] font-semibold text-navy-900">
                 Your order desk is clear.
               </h3>
-              <p className="text-[10px]">
+              <p className="text-xs">
                 When your first order arrives, its details will appear here.
               </p>
             </div>

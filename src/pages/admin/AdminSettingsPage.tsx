@@ -1,5 +1,6 @@
 import { Plus, Save, Settings2, Tags } from "lucide-react";
 import { useEffect, useState } from "react";
+import BrandLoader from "../../components/BrandLoader";
 import {
   useAdminProductsStore,
   type AdminCategory,
@@ -176,10 +177,10 @@ function AdminSettingsPage() {
     <div className="mx-auto my-8 max-w-[1000px] sm:my-10 lg:my-12">
       <div>
         <span className={eyebrow}>SSC / SETTINGS</span>
-        <h1 className="mb-2 mt-4 font-serif text-[clamp(2.2rem,4vw,3.2rem)] font-semibold leading-[1.05] tracking-[-0.04em] text-navy-900">
+        <h1 className="mb-2 mt-4 font-serif text-[clamp(2.2rem,4vw,3.2rem)] font-bold leading-[1.05] tracking-[-0.04em] text-navy-900">
           Store <em className={accentText}>details.</em>
         </h1>
-        <p className="max-w-[440px] text-[11px] leading-relaxed text-navy-900/55">
+        <p className="max-w-[460px] text-sm leading-relaxed text-navy-900/70">
           Contact details and categories shoppers see across the store.
         </p>
       </div>
@@ -190,8 +191,8 @@ function AdminSettingsPage() {
             <Settings2 size={16} />
           </span>
           <div>
-            <h2 className="font-serif text-[23px] font-semibold text-navy-900">Contact details</h2>
-            <p className="mt-1 text-[10px] leading-relaxed text-navy-900/50">
+            <h2 className="font-serif text-[23px] font-bold text-navy-900">Contact details</h2>
+            <p className="mt-1 text-xs leading-relaxed text-navy-900/65">
               Shown in the footer, the About page and the checkout WhatsApp handoff.
             </p>
           </div>
@@ -210,7 +211,9 @@ function AdminSettingsPage() {
             />
           </label>
           <label className={fieldLabel}>
-            Support email <span className="normal-case tracking-normal text-navy-900/40">(optional)</span>
+            <span>
+              Support email <span className="normal-case tracking-normal text-navy-900/50">(optional)</span>
+            </span>
             <input
               className={fieldInput}
               type="email"
@@ -236,7 +239,7 @@ function AdminSettingsPage() {
               onChange={(e) => setContactField("whatsapp_number", e.target.value)}
               placeholder="233593054022"
             />
-            <span className="normal-case tracking-normal text-[9px] font-normal text-navy-900/40">
+            <span className="normal-case tracking-normal text-xs font-normal text-navy-900/55">
               International format, digits only — no + or spaces.
             </span>
           </label>
@@ -273,7 +276,7 @@ function AdminSettingsPage() {
 
         {(contactError || settingsError) && (
           <div
-            className="mt-4 rounded-sm border border-red-900/20 bg-red-900/5 p-3 text-[10px] leading-relaxed text-red-900/80"
+            className="mt-4 rounded-sm border border-red-900/20 bg-red-900/5 p-3 text-xs leading-relaxed text-red-900/85"
             role="alert"
           >
             {contactError || settingsError}
@@ -292,22 +295,22 @@ function AdminSettingsPage() {
               <Tags size={16} />
             </span>
             <div>
-              <h2 className="font-serif text-[23px] font-semibold text-navy-900">Categories</h2>
-              <p className="mt-1 text-[10px] leading-relaxed text-navy-900/50">
+              <h2 className="font-serif text-[23px] font-bold text-navy-900">Categories</h2>
+              <p className="mt-1 text-xs leading-relaxed text-navy-900/65">
                 Add a category or rename the ones already in the shop.
               </p>
             </div>
           </div>
-          <span className={`${statusPill} bg-navy-900/8 text-navy-900/60`}>{categories.length} total</span>
+          <span className={`${statusPill} bg-navy-900/8 text-navy-900/75`}>{categories.length} total</span>
         </div>
 
         <form id="category-form" className="mt-5 rounded-sm border border-navy-900/10 bg-cream-100/60 p-4" onSubmit={submitCategory}>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-[9px] font-semibold uppercase tracking-[0.16em] text-navy-800/70">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-navy-800/80">
               {editingId ? "Edit category" : "Add a category"}
             </h3>
             {editingId && (
-              <button type="button" className="text-[9px] uppercase tracking-[0.12em] text-navy-900/50 underline-offset-4 hover:text-forest-700 hover:underline" onClick={resetCategoryForm}>
+              <button type="button" className="text-[11px] uppercase tracking-[0.12em] text-navy-900/65 underline-offset-4 hover:text-forest-700 hover:underline" onClick={resetCategoryForm}>
                 Cancel edit
               </button>
             )}
@@ -346,7 +349,9 @@ function AdminSettingsPage() {
               />
             </label>
             <label className={`${fieldLabel} sm:col-span-2`}>
-              Description <span className="normal-case tracking-normal text-navy-900/40">(optional)</span>
+              <span>
+                Description <span className="normal-case tracking-normal text-navy-900/50">(optional)</span>
+              </span>
               <input
                 className={fieldInput}
                 maxLength={160}
@@ -366,7 +371,7 @@ function AdminSettingsPage() {
                 onChange={(e) => setCategoryForm((current) => ({ ...current, sort_order: e.target.value }))}
               />
             </label>
-            <label className="flex items-start gap-2.5 self-end pb-2 text-[10px] font-medium text-navy-800/80">
+            <label className="flex items-start gap-2.5 self-end pb-2 text-xs font-medium text-navy-800/85">
               <input
                 type="checkbox"
                 className="mt-0.5 accent-forest-700"
@@ -378,7 +383,7 @@ function AdminSettingsPage() {
           </div>
 
           {categoryError && (
-            <div className="mt-4 rounded-sm border border-red-900/20 bg-red-900/5 p-3 text-[10px] leading-relaxed text-red-900/80" role="alert">
+            <div className="mt-4 rounded-sm border border-red-900/20 bg-red-900/5 p-3 text-xs leading-relaxed text-red-900/85" role="alert">
               {categoryError}
             </div>
           )}
@@ -389,7 +394,7 @@ function AdminSettingsPage() {
           </button>
         </form>
 
-        {loading && !categories.length && <p className="py-3 text-[12px] text-navy-900/50">Loading categories…</p>}
+        {loading && !categories.length && <BrandLoader variant="inline" />}
 
         {categories.length ? (
           <div className="mt-5 overflow-x-auto">
@@ -409,7 +414,7 @@ function AdminSettingsPage() {
                     <td className={tableCell}>
                       <strong className="font-medium text-navy-900">{category.name}</strong>
                       {category.description && (
-                        <small className="mt-1 block max-w-[260px] truncate text-[9px] text-navy-900/40">
+                        <small className="mt-1 block max-w-[260px] truncate text-xs text-navy-900/55">
                           {category.description}
                         </small>
                       )}
@@ -428,7 +433,7 @@ function AdminSettingsPage() {
                     <td className={tableCell}>
                       <div className="flex justify-end">
                         <button
-                          className="border-b border-gold-500/50 pb-0.5 text-[10px] text-navy-800 transition-colors hover:border-forest-700 hover:text-forest-700"
+                          className="border-b border-gold-500/50 pb-0.5 text-xs text-navy-800 transition-colors hover:border-forest-700 hover:text-forest-700"
                           onClick={() => startEdit(category)}
                         >
                           Edit
@@ -442,10 +447,10 @@ function AdminSettingsPage() {
           </div>
         ) : (
           !loading && (
-            <div className="px-3 py-10 text-center text-navy-900/50">
+            <div className="px-3 py-10 text-center text-navy-900/65">
               <Tags size={24} className="mx-auto mb-3 text-gold-500" />
               <h3 className="mb-2 font-serif text-[21px] font-semibold text-navy-900">No categories yet.</h3>
-              <p className="text-[10px]">Add your first category above, then assign products to it.</p>
+              <p className="text-xs">Add your first category above, then assign products to it.</p>
             </div>
           )
         )}

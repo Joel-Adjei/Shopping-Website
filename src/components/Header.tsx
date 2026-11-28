@@ -2,6 +2,7 @@ import { CircleUserRound, Menu, Moon, Search, ShoppingBag, Sun, X } from "lucide
 import { AnimatePresence, motion } from "framer-motion";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { selectCartCount, useCartStore } from "../stores/useCartStore";
+import { useAuthStore } from "../stores/useAuthStore";
 import { useShopFilterStore } from "../stores/useShopFilterStore";
 import { useThemeStore } from "../stores/useThemeStore";
 import { useUIStore } from "../stores/useUIStore";
@@ -32,6 +33,7 @@ export default function Header() {
   const resetFilters = useShopFilterStore((state) => state.reset);
   const theme = useThemeStore((state) => state.theme);
   const toggleTheme = useThemeStore((state) => state.toggleTheme);
+  const session = useAuthStore((state) => state.session);
   const isAdmin = pathname.startsWith("/admin");
 
   // Search results live on the shop page, so typing from anywhere else takes you there.
@@ -70,10 +72,10 @@ export default function Header() {
             aria-hidden="true"
           />
           <span className="flex flex-col gap-1 leading-none">
-            <span className="font-serif text-[15px] font-semibold tracking-[0.01em] text-navy-900 transition-colors group-hover:text-forest-700 sm:text-[17px] lg:text-[19px]">
+            <span className="font-serif text-[16px] font-semibold tracking-[0.01em] text-navy-900 transition-colors group-hover:text-forest-700 sm:text-[18px] lg:text-[20px]">
               Stylish Steps
             </span>
-            <span className="bg-linear-to-r from-gold-600 via-gold-500 to-forest-600 bg-clip-text text-[6.5px] font-semibold uppercase tracking-[0.28em] text-transparent sm:text-[7px] lg:text-[8px] lg:tracking-[0.36em]">
+            <span className="bg-linear-to-r from-gold-600 via-gold-500 to-forest-600 bg-clip-text text-[9px] font-semibold uppercase tracking-[0.24em] text-transparent sm:text-[10px] lg:text-[11px] lg:tracking-[0.28em]">
               Collection
             </span>
           </span>
@@ -87,8 +89,8 @@ export default function Header() {
               key={link.to}
               to={link.to}
               className={({ isActive }) =>
-                `group relative py-1.5 text-[9px] font-medium uppercase tracking-[0.12em] transition-colors lg:text-[10px] lg:tracking-[0.16em] ${
-                  isActive ? "text-navy-900" : "text-navy-800/65 hover:text-forest-700"
+                `group relative py-1.5 text-xs font-medium uppercase tracking-[0.14em] transition-colors lg:tracking-[0.16em] ${
+                  isActive ? "text-navy-900" : "text-navy-800/75 hover:text-forest-700"
                 }`
               }
             >
@@ -126,14 +128,16 @@ export default function Header() {
               {theme === "noir" ? <Sun size={19} /> : <Moon size={19} />}
             </motion.button>
           )}
-          <motion.button
-            className={`${iconButton} hidden sm:grid`}
-            aria-label="Admin sign in"
-            onClick={() => navigate("/admin")}
-            whileTap={{ scale: 0.9 }}
-          >
-            <CircleUserRound size={19} />
-          </motion.button>
+          {session && (
+            <motion.button
+              className={`${iconButton} hidden sm:grid`}
+              aria-label="Admin dashboard"
+              onClick={() => navigate("/admin")}
+              whileTap={{ scale: 0.9 }}
+            >
+              <CircleUserRound size={19} />
+            </motion.button>
+          )}
           <motion.button
             className="flex items-center gap-1.5 rounded-full px-2 py-1.5 text-navy-900 transition-colors hover:bg-cream-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 sm:gap-2 sm:px-2.5"
             onClick={openCart}
@@ -141,10 +145,10 @@ export default function Header() {
             whileTap={{ scale: 0.96 }}
           >
             <ShoppingBag size={19} />
-            <span className="hidden text-[10px] uppercase tracking-[0.14em] sm:inline">Bag</span>
+            <span className="hidden text-xs font-medium uppercase tracking-[0.14em] sm:inline">Bag</span>
             <motion.span
               key={cartCount}
-              className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-linear-to-br from-forest-700 to-navy-900 px-1 text-[9px] font-semibold text-cream-50 sm:h-[21px] sm:min-w-[21px]"
+              className="grid h-[20px] min-w-[20px] place-items-center rounded-full bg-linear-to-br from-forest-700 to-navy-900 px-1 text-[11px] font-semibold text-cream-50 sm:h-[22px] sm:min-w-[22px]"
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: "spring", stiffness: 520, damping: 24 }}
@@ -175,10 +179,10 @@ export default function Header() {
                   to={link.to}
                   onClick={closeMobileMenu}
                   className={({ isActive }) =>
-                    `block rounded-lg px-3 py-3 text-[11px] font-medium uppercase tracking-[0.18em] transition-colors ${
+                    `block rounded-lg px-3 py-3 text-sm font-medium uppercase tracking-[0.16em] transition-colors ${
                       isActive
                         ? "bg-cream-50/70 text-forest-700"
-                        : "text-navy-800/75 hover:bg-cream-50/50 hover:text-forest-700"
+                        : "text-navy-800/80 hover:bg-cream-50/50 hover:text-forest-700"
                     }`
                   }
                 >
@@ -203,7 +207,7 @@ export default function Header() {
             <input
               autoFocus
               placeholder="Search the collection…"
-              className="min-w-0 flex-1 bg-transparent text-[13px] text-navy-900 outline-none placeholder:text-navy-900/40"
+              className="min-w-0 flex-1 bg-transparent text-[15px] text-navy-900 outline-none placeholder:text-navy-900/50"
               value={search}
               onChange={(e) => onSearch(e.target.value)}
             />

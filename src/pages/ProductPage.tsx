@@ -14,6 +14,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import BrandLoader from "../components/BrandLoader";
 import ProductCard from "../components/ProductCard";
 import { MAX_CUSTOMIZATION_LENGTH } from "../lib/config";
 import { isSupabaseConfigured } from "../lib/supabase";
@@ -44,7 +45,7 @@ const FALLBACK_IMAGE =
 const EMPTY_REVIEWS: ProductReview[] = [];
 
 const optionChip =
-  "min-w-[46px] rounded-full border px-3.5 py-2.5 text-[10px] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500";
+  "min-w-[46px] rounded-full border px-3.5 py-2.5 text-xs transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500";
 
 function Stars({ value, size = 14 }: { value: number; size?: number }) {
   return (
@@ -79,8 +80,8 @@ function ProductPage() {
   if (!product) {
     if (isSupabaseConfigured && !hasFetched) {
       return (
-        <main className="flex min-h-[50vh] items-center justify-center px-5">
-          <p className="text-[12px] text-navy-900/50">Loading the piece…</p>
+        <main className="px-5">
+          <BrandLoader variant="section" />
         </main>
       );
     }
@@ -88,7 +89,7 @@ function ProductPage() {
       <main className="relative flex min-h-[60vh] flex-col items-center justify-center overflow-hidden bg-linear-to-br from-cream-100 via-cream-50 to-cream-200 px-5 py-20 text-center">
         <div className="pointer-events-none absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold-300/25 blur-3xl" />
         <span className={`${eyebrow} relative`}>PIECE NOT FOUND</span>
-        <h1 className="relative my-6 font-serif text-[clamp(3rem,7vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.05em] text-navy-900">
+        <h1 className="relative my-6 font-serif text-[clamp(3rem,7vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.05em] text-navy-900">
           This piece has
           <br />
           <em className={accentText}>left the rack.</em>
@@ -212,7 +213,7 @@ function ProductDetails({ product }: { product: Product }) {
   return (
     <main className="mx-auto max-w-[1440px] px-5 pb-16 pt-6 sm:px-[4%] lg:px-[5.4%] lg:pb-24 lg:pt-9">
       <button
-        className={`inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-navy-900/55 transition-colors hover:text-forest-700 ${focusRing}`}
+        className={`inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-navy-900/70 transition-colors hover:text-forest-700 ${focusRing}`}
         onClick={() => navigate(-1)}
       >
         <ArrowRight size={15} className="rotate-180" /> Back
@@ -234,7 +235,7 @@ function ProductDetails({ product }: { product: Product }) {
               />
             </AnimatePresence>
             {product.compare_at_price && (
-              <span className="absolute left-4 top-4 z-10 bg-cream-50/90 px-2.5 py-1.5 text-[8px] uppercase tracking-[0.12em] text-navy-900 backdrop-blur-sm">
+              <span className="absolute left-4 top-4 z-10 bg-cream-50/90 px-2.5 py-1.5 text-[11px] uppercase tracking-[0.12em] text-navy-900 backdrop-blur-sm">
                 The edit
               </span>
             )}
@@ -256,7 +257,7 @@ function ProductDetails({ product }: { product: Product }) {
                 >
                   <ChevronRight size={16} />
                 </button>
-                <span className="tone-dark absolute bottom-3 right-3 z-10 rounded-full bg-navy-950/55 px-2.5 py-1 text-[8px] tabular-nums tracking-[0.12em] text-cream-50 backdrop-blur-sm">
+                <span className="tone-dark absolute bottom-3 right-3 z-10 rounded-full bg-navy-950/60 px-2.5 py-1 text-[11px] tabular-nums tracking-[0.12em] text-cream-50 backdrop-blur-sm">
                   {activeImage + 1} / {images.length}
                 </span>
               </>
@@ -264,7 +265,7 @@ function ProductDetails({ product }: { product: Product }) {
             <div className="pointer-events-none absolute inset-x-0 bottom-7 z-10 flex justify-center px-4">
               {customizationText && (
                 <motion.span
-                  className="max-w-full truncate rounded-sm border border-gold-500/30 bg-cream-50/90 px-3.5 py-2.5 text-[9px] font-medium uppercase tracking-[0.22em] text-navy-900 shadow-lg backdrop-blur-sm"
+                  className="max-w-full truncate rounded-sm border border-gold-500/30 bg-cream-50/90 px-3.5 py-2.5 text-xs font-medium uppercase tracking-[0.18em] text-navy-900 shadow-lg backdrop-blur-sm"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.25 }}
@@ -301,20 +302,20 @@ function ProductDetails({ product }: { product: Product }) {
           <span className={eyebrow}>
             {category ? category.toUpperCase() : "SSC"}
           </span>
-          <h1 className="mb-4 mt-5 font-serif text-[clamp(2.4rem,4.4vw,3.6rem)] font-semibold leading-[1.05] tracking-[-0.045em] text-navy-900">
+          <h1 className="mb-4 mt-5 font-serif text-[clamp(2.4rem,4.4vw,3.6rem)] font-bold leading-[1.05] tracking-[-0.045em] text-navy-900">
             {product.name}
           </h1>
-          <div className="flex items-baseline gap-3 text-[15px]">
+          <div className="flex items-baseline gap-3 text-[17px]">
             <strong className="font-medium text-navy-900">{money(product.price)}</strong>
             {product.compare_at_price && (
-              <del className="text-[12px] text-navy-900/40">{money(product.compare_at_price)}</del>
+              <del className="text-sm text-navy-900/50">{money(product.compare_at_price)}</del>
             )}
           </div>
           <a
             href="#reviews"
-            className={`mt-3 inline-flex items-center gap-2 rounded-full py-1 text-[10px] text-navy-900/55 transition-colors hover:text-forest-700 ${focusRing}`}
+            className={`mt-3 inline-flex items-center gap-2 rounded-full py-1 text-xs text-navy-900/70 transition-colors hover:text-forest-700 ${focusRing}`}
           >
-            <Stars value={averageRating} size={13} />
+            <Stars value={averageRating} size={14} />
             <span>
               {reviewCount
                 ? `${averageRating.toFixed(1)} · ${reviewCount} review${reviewCount === 1 ? "" : "s"}`
@@ -322,7 +323,7 @@ function ProductDetails({ product }: { product: Product }) {
             </span>
           </a>
           {product.description && (
-            <p className="mb-2 mt-5 text-[12px] leading-[1.95] text-navy-900/60">
+            <p className="mb-2 mt-5 text-sm leading-[1.85] text-navy-900/75">
               {product.description}
             </p>
           )}
@@ -331,7 +332,7 @@ function ProductDetails({ product }: { product: Product }) {
               {product.tags.map((tag) => (
                 <span
                   key={tag}
-                  className="rounded-full border border-gold-500/30 bg-gold-100/60 px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-forest-700"
+                  className="rounded-full border border-gold-500/30 bg-gold-100/60 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.1em] text-forest-700"
                 >
                   {tag}
                 </span>
@@ -340,8 +341,8 @@ function ProductDetails({ product }: { product: Product }) {
           )}
 
           <fieldset className="mt-6 border-0 p-0">
-            <legend className="mb-3 text-[10px] uppercase tracking-[0.12em] text-navy-900/70">
-              Colour <span className="ml-2 normal-case tracking-normal text-navy-900/40">{color}</span>
+            <legend className="mb-3 text-xs uppercase tracking-[0.12em] text-navy-900/80">
+              Colour <span className="ml-2 normal-case tracking-normal text-navy-900/55">{color}</span>
             </legend>
             <div className="flex flex-wrap gap-2">
               {colors.map((c) => (
@@ -351,7 +352,7 @@ function ProductDetails({ product }: { product: Product }) {
                   className={`${optionChip} ${
                     c === color
                       ? "border-transparent bg-linear-to-r from-navy-900 to-forest-800 text-cream-50 shadow-md"
-                      : "border-navy-900/15 bg-cream-50/40 text-navy-900/70 hover:border-gold-500/60"
+                      : "border-navy-900/15 bg-cream-50/40 text-navy-900/80 hover:border-gold-500/60"
                   }`}
                   aria-pressed={c === color}
                   onClick={() => setColor(c)}
@@ -363,8 +364,8 @@ function ProductDetails({ product }: { product: Product }) {
           </fieldset>
 
           <fieldset className="mt-6 border-0 p-0">
-            <legend className="mb-3 text-[10px] uppercase tracking-[0.12em] text-navy-900/70">
-              Size <span className="ml-2 normal-case tracking-normal text-navy-900/40">{size}</span>
+            <legend className="mb-3 text-xs uppercase tracking-[0.12em] text-navy-900/80">
+              Size <span className="ml-2 normal-case tracking-normal text-navy-900/55">{size}</span>
             </legend>
             <div className="flex flex-wrap gap-2">
               {sizes.map((s) => (
@@ -374,7 +375,7 @@ function ProductDetails({ product }: { product: Product }) {
                   className={`${optionChip} ${
                     s === size
                       ? "border-transparent bg-linear-to-r from-navy-900 to-forest-800 text-cream-50 shadow-md"
-                      : "border-navy-900/15 bg-cream-50/40 text-navy-900/70 hover:border-gold-500/60"
+                      : "border-navy-900/15 bg-cream-50/40 text-navy-900/80 hover:border-gold-500/60"
                   }`}
                   aria-pressed={s === size}
                   onClick={() => setSize(s)}
@@ -400,15 +401,15 @@ function ProductDetails({ product }: { product: Product }) {
                       <PenLine size={15} />
                     </span>
                     <span>
-                      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-navy-900">
+                      <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-navy-900">
                         Add customisation
                       </span>
-                      <span className="mt-1 block text-[10px] text-navy-900/50">
+                      <span className="mt-1 block text-xs text-navy-900/65">
                         {product.customization_label ?? "Name or brand"} — optional
                       </span>
                     </span>
                   </span>
-                  <Plus size={16} className="shrink-0 text-navy-900/40" />
+                  <Plus size={16} className="shrink-0 text-navy-900/50" />
                 </motion.button>
               ) : (
                 <motion.fieldset
@@ -418,13 +419,13 @@ function ProductDetails({ product }: { product: Product }) {
                   transition={{ duration: 0.25, ease: [0.22, 0.61, 0.36, 1] }}
                 >
                   <div className="mb-3 flex items-center justify-between gap-4">
-                    <legend className="text-[10px] uppercase tracking-[0.12em] text-navy-900/70">
+                    <legend className="text-xs uppercase tracking-[0.12em] text-navy-900/80">
                       Personalise{" "}
-                      <span className="ml-2 normal-case tracking-normal text-navy-900/40">optional</span>
+                      <span className="ml-2 normal-case tracking-normal text-navy-900/55">optional</span>
                     </legend>
                     <button
                       type="button"
-                      className={`text-[9px] uppercase tracking-[0.12em] text-navy-900/45 underline-offset-4 transition-colors hover:text-forest-700 hover:underline ${focusRing}`}
+                      className={`text-[11px] uppercase tracking-[0.12em] text-navy-900/60 underline-offset-4 transition-colors hover:text-forest-700 hover:underline ${focusRing}`}
                       onClick={() => {
                         setCustomization("");
                         setCustomizationOpen(false);
@@ -433,13 +434,13 @@ function ProductDetails({ product }: { product: Product }) {
                       Remove
                     </button>
                   </div>
-                  <p className="mb-3 text-[10px] leading-relaxed text-navy-900/50">
+                  <p className="mb-3 text-xs leading-relaxed text-navy-900/65">
                     {product.customization_label ?? "Add a name or brand"}. Describe what you would
                     like and each piece is finished to order — please check the spelling.
                   </p>
                   <div className="rounded-sm border border-navy-900/15 bg-cream-50/70 px-3 transition focus-within:border-gold-500 focus-within:ring-4 focus-within:ring-gold-500/10">
                     <textarea
-                      className="w-full resize-y bg-transparent py-3 text-[12px] leading-relaxed text-navy-900 outline-none placeholder:text-navy-900/35"
+                      className="w-full resize-y bg-transparent py-3 text-sm leading-relaxed text-navy-900 outline-none placeholder:text-navy-900/45"
                       rows={3}
                       maxLength={MAX_CUSTOMIZATION_LENGTH}
                       value={customization}
@@ -447,7 +448,7 @@ function ProductDetails({ product }: { product: Product }) {
                       placeholder={`${product.customization_label ?? "Name or brand"} — colours, sizing, references, anything we should know`}
                       aria-label="Customisation details"
                     />
-                    <span className="block pb-2 text-right text-[9px] tabular-nums text-navy-900/40">
+                    <span className="block pb-2 text-right text-[11px] tabular-nums text-navy-900/55">
                       {customization.length}/{MAX_CUSTOMIZATION_LENGTH}
                     </span>
                   </div>
@@ -466,14 +467,14 @@ function ProductDetails({ product }: { product: Product }) {
               >
                 <Minus size={13} />
               </button>
-              <span className="text-[10px] text-navy-900">{quantity}</span>
+              <span className="text-xs font-medium text-navy-900">{quantity}</span>
               <button
                 className="grid place-items-center p-0.5 text-navy-800 transition-colors hover:text-forest-700 disabled:cursor-not-allowed disabled:opacity-35"
                 onClick={() => setQuantity((q) => Math.min(maxQuantity, q + 1))}
                 disabled={quantity >= maxQuantity || soldOut}
                 aria-label="Increase quantity"
               >
-                <Plus size={13} />
+                <Plus size={14} />
               </button>
             </div>
             <button
@@ -498,17 +499,17 @@ function ProductDetails({ product }: { product: Product }) {
                 </span>
                 <ArrowRight size={14} className="-rotate-45" />
               </a>
-              <p className="mt-2 text-center text-[9px] text-navy-900/40">
+              <p className="mt-2 text-center text-xs text-navy-900/55">
                 Ask about sizing, colour or delivery on WhatsApp.
               </p>
             </div>
           )}
 
           {!soldOut && product.stock_quantity <= 5 && (
-            <p className="mt-3.5 text-[10px] text-gold-700">Only {product.stock_quantity} left.</p>
+            <p className="mt-3.5 text-xs text-gold-700">Only {product.stock_quantity} left.</p>
           )}
 
-          <ul className="mt-7 flex list-none flex-col gap-3 border-t border-navy-900/10 p-0 pt-5 text-[10px] text-navy-900/60">
+          <ul className="mt-7 flex list-none flex-col gap-3 border-t border-navy-900/10 p-0 pt-5 text-xs text-navy-900/75">
             <li className="flex items-center gap-2.5">
               <Package size={16} className="text-gold-600" /> Delivery across Ghana
             </li>
@@ -532,7 +533,7 @@ function ProductDetails({ product }: { product: Product }) {
           </div>
           <div className="flex items-center gap-3">
             <Stars value={averageRating} size={16} />
-            <span className="text-[9px] uppercase tracking-[0.14em] text-navy-900/45">
+            <span className="text-[11px] uppercase tracking-[0.14em] text-navy-900/60">
               {reviewCount
                 ? `${averageRating.toFixed(1)} out of 5 · ${reviewCount} review${reviewCount === 1 ? "" : "s"}`
                 : "Be the first to review"}
@@ -543,7 +544,7 @@ function ProductDetails({ product }: { product: Product }) {
         <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-[5%]">
           <form onSubmit={submitReview} className={`${panel} p-5 sm:p-6`}>
             <h3 className={cardTitle}>Share your thoughts</h3>
-            <p className="mt-2 text-[10px] leading-relaxed text-navy-900/50">
+            <p className="mt-2 text-xs leading-relaxed text-navy-900/65">
               Tell other shoppers how this piece fits, feels and wears.
             </p>
             <div className="mt-5 flex flex-col gap-4">
@@ -579,14 +580,14 @@ function ProductDetails({ product }: { product: Product }) {
                       />
                     </button>
                   ))}
-                  <span className="ml-2 text-[10px] text-navy-900/45">
+                  <span className="ml-2 text-xs text-navy-900/60">
                     {reviewRating ? `${reviewRating} / 5` : "Select"}
                   </span>
                 </div>
               </div>
               <label className={fieldLabel}>
                 Review{" "}
-                <span className="normal-case tracking-normal text-navy-900/40">optional</span>
+                <span className="normal-case tracking-normal text-navy-900/50">optional</span>
                 <textarea
                   className={`${fieldInput} resize-y leading-relaxed`}
                   rows={4}
@@ -598,7 +599,7 @@ function ProductDetails({ product }: { product: Product }) {
               </label>
             </div>
             {(reviewFormError || reviewsError) && (
-              <p role="alert" className="mt-4 text-[10px] text-red-900/80">
+              <p role="alert" className="mt-4 text-xs text-red-900/85">
                 {reviewFormError || reviewsError}
               </p>
             )}
@@ -609,21 +610,23 @@ function ProductDetails({ product }: { product: Product }) {
             >
               {reviewSaving ? "Saving…" : "Submit review"} <ArrowRight size={15} />
             </button>
-            <p className="mt-3 text-[9px] leading-relaxed text-navy-900/35">
+            <p className="mt-3 text-[11px] leading-relaxed text-navy-900/50">
               Reviews are published with the name you give and appear immediately.
             </p>
           </form>
 
           <div>
             {reviewsLoading ? (
-              <p className={`${panel} p-5 text-[11px] text-navy-900/50`}>Loading reviews…</p>
+              <div className={panel}>
+                <BrandLoader variant="inline" />
+              </div>
             ) : reviews.length === 0 ? (
               <div
                 className={`${panel} flex min-h-[190px] flex-col items-center justify-center p-8 text-center`}
               >
                 <Stars value={0} size={18} />
                 <p className="mt-4 font-serif text-[21px] font-medium text-navy-900">No reviews yet</p>
-                <p className="mt-2 max-w-[260px] text-[10px] leading-relaxed text-navy-900/50">
+                <p className="mt-2 max-w-[260px] text-xs leading-relaxed text-navy-900/65">
                   Be the first to share how this piece looks and feels.
                 </p>
               </div>
@@ -632,16 +635,16 @@ function ProductDetails({ product }: { product: Product }) {
                 {reviews.map((review) => (
                   <li key={review.id} className={`${panel} p-5`}>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-[11px] font-semibold text-navy-900">{review.author_name}</p>
-                      <span className="text-[9px] uppercase tracking-[0.12em] text-navy-900/40">
+                      <p className="text-sm font-semibold text-navy-900">{review.author_name}</p>
+                      <span className="text-[11px] uppercase tracking-[0.12em] text-navy-900/55">
                         {formatReviewDate(review.created_at)}
                       </span>
                     </div>
                     <div className="mt-1.5">
-                      <Stars value={review.rating} size={12} />
+                      <Stars value={review.rating} size={13} />
                     </div>
                     {review.body && (
-                      <p className="mt-3 text-[11px] leading-[1.9] text-navy-900/65">{review.body}</p>
+                      <p className="mt-3 text-sm leading-[1.75] text-navy-900/75">{review.body}</p>
                     )}
                   </li>
                 ))}

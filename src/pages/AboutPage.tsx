@@ -1,25 +1,17 @@
+import { useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
-  BadgeCheck,
-  Gift,
   Instagram,
   MessageCircle,
   Music2,
-  Package,
-  PenLine,
   Phone,
-  Scissors,
-  ShieldCheck,
-  Sparkles,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { studioImages } from "../assets/asset";
 import Reveal from "../components/Reveal";
 import { FREE_DELIVERY_THRESHOLD, STANDARD_DELIVERY_FEE } from "../lib/config";
-import { normalizeWhatsAppNumber } from "../lib/whatsapp";
-import { useStoreSettingsStore } from "../stores/useStoreSettingsStore";
-import { money } from "../util/export";
 import {
   accentText,
   btnGold,
@@ -28,9 +20,12 @@ import {
   eyebrow,
   eyebrowLine,
   focusRing,
-  panel,
+  layoutX,
   sectionTitle,
 } from "../lib/ui";
+import { normalizeWhatsAppNumber } from "../lib/whatsapp";
+import { useStoreSettingsStore } from "../stores/useStoreSettingsStore";
+import { money } from "../util/export";
 
 const EASE = [0.22, 0.61, 0.36, 1] as const;
 
@@ -40,91 +35,136 @@ function socialHandle(url: string | null): string | null {
   return segment ? `@${segment.replace(/^@/, "")}` : null;
 }
 
-const stagger = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.08 } },
+type CraftDiscipline = {
+  id: string;
+  num: string;
+  label: string;
+  title: string;
+  summary: string;
+  primaryImage: string;
+  primaryAlt: string;
+  secondaryImage: string;
+  secondaryAlt: string;
+  specs: { label: string; value: string }[];
+  shopFilter?: string;
 };
 
-const riseIn = {
-  hidden: { opacity: 0, y: 22 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE } },
-};
-
-const collections = [
-  { name: "Suits", note: "Tailored two- and three-piece" },
-  { name: "Dresses", note: "Cut to your measurements" },
-  { name: "T-shirts", note: "Printed or embroidered" },
-  { name: "Men’s shoes", note: "Leather, polished and ready" },
-  { name: "Leather bags", note: "Embossed with your name" },
-  { name: "Caps", note: "Logos stitched to order" },
-  { name: "Bracelets", note: "Engraved by hand" },
-  { name: "Necklaces", note: "Personalised pendants" },
-  { name: "Watches", note: "Your name on the dial" },
-  { name: "Diaries & bottles", note: "Gift-ready engraving" },
-  { name: "Any customisation", note: "Send us the idea" },
-  { name: "Many more", note: "Ask what we can make" },
-];
-
-const customOptions = [
+const CRAFT_DISCIPLINES: CraftDiscipline[] = [
   {
-    icon: PenLine,
-    title: "Names & initials",
-    text: "Embossed, engraved or embroidered onto leather, caps, watches, diaries and bottles.",
+    id: "tailoring",
+    num: "01",
+    label: "Tailoring & Apparel",
+    title: "Structured silhouettes cut around your posture.",
+    summary:
+      "Two- and three-piece suits, tailored dresses, blazers, and heavyweight sweatshirts finished in crisp wool blends and breathable cottons — fitted to your exact notes.",
+    primaryImage: studioImages.tailoredDressBlazer,
+    primaryAlt: "Tailored cream dress blazer from Stylish Steps Collection",
+    secondaryImage: studioImages.customSweatshirt,
+    secondaryAlt: "Custom heavyweight embroidered sweatshirt",
+    specs: [
+      { label: "Fit options", value: "Standard sizing or custom measurements" },
+      { label: "Finishing", value: "Monogram cuffs, woven labels & crest stitch" },
+      { label: "Occasions", value: "Boardroom, weddings & elevated weekends" },
+    ],
   },
   {
-    icon: Scissors,
+    id: "leather",
+    num: "02",
+    label: "Leather & Footwear",
+    title: "Full-grain leather built to carry your initials.",
+    summary:
+      "Hand-polished brogues, structured briefcases, and daily carry pieces shaped from rich hides and cleanly blind-debossed with your name or monogram.",
+    primaryImage: studioImages.leatherBriefcase,
+    primaryAlt: "Structured handcrafted brown leather briefcase",
+    secondaryImage: studioImages.brogueShoes,
+    secondaryAlt: "Hand-polished leather brogue dress shoes",
+    specs: [
+      { label: "Materials", value: "Full-grain cowhide & burnished hardware" },
+      { label: "Finishing", value: "Blind debossing or gold-foil initials" },
+      { label: "Care", value: "Polished, conditioned & boxed before dispatch" },
+    ],
+  },
+  {
+    id: "timepieces",
+    num: "03",
+    label: "Watches & Jewellery",
+    title: "Keepsakes engraved with meaning.",
+    summary:
+      "Dress watches paired with custom dial lettering or caseback engraving, alongside precision-engraved bracelets and pendants curated for milestones.",
+    primaryImage: studioImages.watchGiftBox,
+    primaryAlt: "Luxury wristwatch presented in a velvet gift box",
+    secondaryImage: studioImages.engravedJewelry,
+    secondaryAlt: "Engraved gold-tone bracelet and pendant jewellery",
+    specs: [
+      { label: "Personalisation", value: "Dial monogram, caseback date & clasp engraving" },
+      { label: "Presentation", value: "Signature cushioned presentation box" },
+      { label: "Gifting", value: "Ideal for anniversaries, graduations & groomsmen" },
+    ],
+  },
+  {
+    id: "merch",
+    num: "04",
+    label: "Corporate & Gifts",
+    title: "Cohesive sets for teams, launches, and hosts.",
+    summary:
+      "Embroidered caps, engraved insulated bottles, leather-bound diaries, and custom apparel compiled into unified gift sets for brands and private celebrations.",
+    primaryImage: studioImages.customDiaryBottle,
+    primaryAlt: "Custom engraved diary and insulated bottle gift set",
+    secondaryImage: studioImages.embroideredCap,
+    secondaryAlt: "Custom embroidered structured cap",
+    specs: [
+      { label: "Order scale", value: "From one thoughtful box to 200+ team kits" },
+      { label: "Branding", value: "Multi-colour embroidery & laser engraving" },
+      { label: "Turnaround", value: "Dedicated confirmation before production" },
+    ],
+  },
+];
+
+const ATELIER_PILLARS = [
+  {
+    num: "01",
     title: "Made to fit",
-    text: "Suits and dresses cut to your measurements, then finished with the details you choose.",
+    detail: "Garments tailored to your measurements or curated studio sizing.",
   },
   {
-    icon: Gift,
-    title: "Gifts & team orders",
-    text: "Curated boxes, bulk pieces and corporate gifts, each one personalised for the person receiving it.",
-  },
-];
-
-const steps = [
-  {
-    icon: MessageCircle,
-    title: "Tell us your idea",
-    text: "Send a reference, a name or a logo. We confirm the piece, the finish and the price.",
+    num: "02",
+    title: "Signed in-house",
+    detail: "Debossing, engraving, and embroidery completed by our team.",
   },
   {
-    icon: ShieldCheck,
-    title: "Check out simply",
-    text: "Pay on delivery, or by Mobile Money — we’ll contact you with instructions.",
+    num: "03",
+    title: "Single or bulk",
+    detail: "Order one signature keepsake or outfit an entire corporate team.",
   },
   {
-    icon: Package,
-    title: "Delivered to you",
-    text: `Delivery across Ghana. Complimentary over ${money(FREE_DELIVERY_THRESHOLD).replace(".00", "")}, otherwise ${money(STANDARD_DELIVERY_FEE).replace(".00", "")}.`,
+    num: "04",
+    title: "Ghana-wide",
+    detail: `Tracked dispatch from Accra — free above ${money(FREE_DELIVERY_THRESHOLD).replace(".00", "")}.`,
   },
 ];
 
-const gallery = [
+const ORDER_STEPS = [
   {
-    src: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=900&q=85",
-    alt: "Tailored blazer from the collection",
-    label: "Tailoring",
+    num: "01",
+    title: "Share your brief",
+    text: "Pick a piece from the collection or message us a reference, measurement note, name, or crest.",
   },
   {
-    src: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85",
-    alt: "Essential cotton t-shirt from the collection",
-    label: "T-shirts",
+    num: "02",
+    title: "Approve & check out",
+    text: "We confirm the material, placement, and total. Pay smoothly on delivery or via Mobile Money.",
   },
   {
-    src: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=900&q=85",
-    alt: "Leather bag from the collection",
-    label: "Leather goods",
-  },
-  {
-    src: "https://images.unsplash.com/photo-1531310197839-ccf54634509e?auto=format&fit=crop&w=900&q=85",
-    alt: "Classic leather shoes from the collection",
-    label: "Shoes",
+    num: "03",
+    title: "Delivered to your door",
+    text: `Nationwide delivery across Ghana. Complimentary on orders from ${money(FREE_DELIVERY_THRESHOLD).replace(".00", "")}, otherwise ${money(STANDARD_DELIVERY_FEE).replace(".00", "")}.`,
   },
 ];
 
 export default function AboutPage() {
+  const reduceMotion = useReducedMotion();
+  const [activeCraftId, setActiveCraftId] = useState<string>(CRAFT_DISCIPLINES[0].id);
+
   const settings = useStoreSettingsStore((state) => state.settings);
   const whatsappDigits = normalizeWhatsAppNumber(settings.whatsapp_number);
   const whatsappUrl = whatsappDigits ? `https://wa.me/${whatsappDigits}` : null;
@@ -132,358 +172,413 @@ export default function AboutPage() {
   const instagramHandle = socialHandle(settings.instagram_url);
   const tiktokHandle = socialHandle(settings.tiktok_url);
 
+  const activeCraft =
+    CRAFT_DISCIPLINES.find((item) => item.id === activeCraftId) ?? CRAFT_DISCIPLINES[0];
+
+  const heroEnter = (delay: number) =>
+    reduceMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 18 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.65, delay, ease: EASE },
+        };
+
   return (
-    <main>
-      <section className="relative overflow-hidden bg-linear-to-b from-cream-50 via-cream-100 to-cream-100 px-5 pb-16 pt-16 sm:px-[4%] sm:pb-20 sm:pt-20 lg:px-[5.4%] lg:pb-24 lg:pt-24">
-        <div className="pointer-events-none absolute -left-24 top-10 h-80 w-80 rounded-full bg-gold-200/35 blur-3xl" />
-        <div className="pointer-events-none absolute -right-20 bottom-0 h-96 w-96 rounded-full bg-forest-600/10 blur-3xl" />
-        <div className="relative grid items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+    <main className="overflow-x-clip bg-cream-100 text-navy-900">
+      {/* 1. Editorial Hero Split */}
+      <section className={`relative bg-cream-100 pb-16 pt-12 sm:pb-20 sm:pt-16 lg:pb-24 lg:pt-20 ${layoutX}`}>
+        <div className="pointer-events-none absolute -left-24 top-8 h-72 w-72 rounded-full bg-gold-200/35 blur-3xl" />
+        <div className="pointer-events-none absolute -right-16 bottom-6 h-80 w-80 rounded-full bg-forest-600/8 blur-3xl" />
+
+        <div className="relative grid items-center gap-12 lg:grid-cols-[1.04fr_0.96fr] lg:gap-14 xl:gap-20">
           <div>
-            <Reveal>
-              <span className={eyebrow}>
-                <span className={eyebrowLine} />
-                STYLISH STEPS COLLECTION
-              </span>
-            </Reveal>
-            <Reveal delay={0.08}>
-              <h1 className={`${displayTitle} my-6`}>
-                Collection.
-                <br />
-                Customised.
-                <br />
-                <em className={accentText}>Yours.</em>
-              </h1>
-            </Reveal>
-            <Reveal delay={0.16}>
-              <p className="max-w-[520px] text-[13px] leading-[1.95] text-navy-900/60">
-                A Ghanaian fashion and accessories house for people who want
-                their pieces to feel personal. Tailored suits and dresses,
-                leather goods, watches, jewellery, gifts and everyday
-                essentials — finished with your name, your brand or your idea.
-              </p>
-            </Reveal>
-            <Reveal delay={0.24}>
-              <div className="mt-7 flex flex-wrap gap-2">
-                {["Based in Accra", "Made to order", "Name & logo personalisation", "Nationwide delivery"].map(
-                  (chip) => (
-                    <span
-                      key={chip}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-navy-900/10 bg-cream-50/60 px-3 py-1.5 text-[9px] font-medium uppercase tracking-[0.1em] text-navy-800/75 backdrop-blur-sm"
-                    >
-                      <Sparkles size={11} className="text-gold-600" />
-                      {chip}
-                    </span>
-                  ),
-                )}
-              </div>
-            </Reveal>
-            <Reveal delay={0.32}>
-              <div className="mt-8 flex flex-wrap items-center gap-5">
-                <Link to="/shop" className={btnPrimary}>
-                  Shop the collection <ArrowRight size={16} />
-                </Link>
-                {whatsappUrl && (
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className={`group inline-flex items-center gap-2 border-b border-gold-500/50 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-navy-800 transition-colors hover:border-forest-700 hover:text-forest-700 ${focusRing}`}
-                  >
-                    Start a custom order <ArrowUpRight size={14} />
-                  </a>
-                )}
-              </div>
-            </Reveal>
-          </div>
+            <motion.span className={eyebrow} {...heroEnter(0)}>
+              <span className={eyebrowLine} />
+              STYLISH STEPS COLLECTION · ACCRA
+            </motion.span>
 
-          <div className="relative">
-            <div className="pointer-events-none absolute -inset-4 rounded-sm bg-linear-to-br from-gold-200/50 via-transparent to-forest-600/10 blur-xl" />
-            <div className="relative grid grid-cols-2 gap-3 sm:gap-4">
-              {gallery.map((item, index) => (
-                <motion.figure
-                  key={item.label}
-                  className={`tone-dark group relative overflow-hidden bg-cream-300 ${
-                    index % 2 === 1 ? "lg:translate-y-7" : ""
-                  }`}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.65, delay: index * 0.08, ease: EASE }}
-                >
-                  <img
-                    src={item.src}
-                    alt={item.alt}
-                    loading={index === 0 ? "eager" : "lazy"}
-                    className="aspect-[3/4] w-full object-cover saturate-[0.82] transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-navy-950/55 via-navy-950/5 to-transparent" />
-                  <figcaption className="absolute inset-x-3 bottom-3 text-[8px] font-semibold uppercase tracking-[0.18em] text-cream-100 sm:inset-x-4 sm:bottom-4">
-                    {item.label}
-                  </figcaption>
-                </motion.figure>
-              ))}
-            </div>
-            <span className="tone-dark absolute -bottom-5 left-1/2 hidden -translate-x-1/2 rotate-[-2deg] rounded-full bg-navy-900 px-4 py-2 text-[8px] font-semibold uppercase tracking-[0.2em] text-gold-300 shadow-[0_18px_40px_-20px_rgba(10,36,61,0.9)] lg:inline-flex">
-              Collection / Customize
-            </span>
-          </div>
-        </div>
-      </section>
-
-      <section className="px-5 py-16 sm:px-[4%] sm:py-20 lg:px-[5.4%] lg:py-24">
-        <Reveal className="mb-9 flex flex-col gap-4 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <span className={eyebrow}>WHAT WE MAKE</span>
-            <h2 className={sectionTitle}>
-              An edit — plus anything <em className={accentText}>you can imagine.</em>
-            </h2>
-          </div>
-          <p className="max-w-[260px] text-[11px] leading-relaxed text-navy-900/50">
-            From the boardroom to the weekend, and from a single gift to a full
-            team order.
-          </p>
-        </Reveal>
-
-        <motion.div
-          className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-4"
-          variants={stagger}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, amount: 0.15 }}
-        >
-          {collections.map((item) => (
-            <motion.article
-              key={item.name}
-              variants={riseIn}
-              className={`${panel} group relative overflow-hidden px-4 py-5 sm:px-5 sm:py-6`}
+            <motion.h1
+              className={`${displayTitle} my-6 [text-wrap:balance]`}
+              {...heroEnter(0.08)}
             >
-              <span className="absolute inset-x-0 top-0 h-[2px] bg-linear-to-r from-gold-600 via-gold-400 to-forest-600 opacity-70 transition-opacity duration-300 group-hover:opacity-100" />
-              <h3 className="font-serif text-[19px] font-semibold leading-tight tracking-[-0.02em] text-navy-900 sm:text-[21px]">
-                {item.name}
-              </h3>
-              <p className="mt-2 text-[9.5px] leading-relaxed text-navy-900/55 sm:text-[10px]">{item.note}</p>
-            </motion.article>
-          ))}
-        </motion.div>
+              Crafted for presence.
+              <br />
+              Finished <em className={accentText}>for you.</em>
+            </motion.h1>
 
-        <Reveal className="mt-6">
-          <div className="tone-dark relative overflow-hidden rounded-sm bg-linear-to-r from-navy-950 via-navy-900 to-forest-900 px-5 py-6 text-cream-100 sm:px-7 sm:py-7">
-            <div className="pointer-events-none absolute -right-10 top-0 h-48 w-48 rounded-full bg-gold-500/20 blur-3xl" />
-            <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <span className="text-[8px] font-semibold uppercase tracking-[0.2em] text-gold-300">
-                  ANY CUSTOMISATION
-                </span>
-                <p className="mt-2 max-w-[440px] font-serif text-[20px] leading-snug text-cream-50 sm:text-[23px]">
-                  Have something else in mind? Send a reference and we’ll make it.
-                </p>
-              </div>
-              {whatsappUrl && (
+            <motion.p
+              className="max-w-[540px] text-[15.5px] leading-[1.82] text-navy-900/80 sm:text-base"
+              {...heroEnter(0.16)}
+            >
+              Stylish Steps Collection is a Ghanaian fashion and accessories house
+              built around personal distinction. Tailored suits and dresses,
+              hand-finished brogues, full-grain leather bags, watches, and curated
+              gifts — made to carry your fit, your initials, or your brand.
+            </motion.p>
+
+            <motion.p
+              className="mt-7 border-y border-navy-900/12 py-3.5 text-xs font-medium uppercase tracking-[0.16em] text-navy-800/80"
+              {...heroEnter(0.22)}
+            >
+              Accra Atelier <span className="mx-2 text-gold-600">·</span> Made to Measure{" "}
+              <span className="mx-2 text-gold-600">·</span> In-House Engraving{" "}
+              <span className="mx-2 text-gold-600">·</span> Nationwide Delivery
+            </motion.p>
+
+            <motion.div
+              className="mt-8 flex flex-wrap items-center gap-5"
+              {...heroEnter(0.28)}
+            >
+              <Link to="/shop" className={`${btnPrimary} whitespace-nowrap shrink-0`}>
+                Explore collection <ArrowRight size={16} />
+              </Link>
+              {whatsappUrl ? (
                 <a
                   href={whatsappUrl}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className={`${btnGold} shrink-0 ${focusRing}`}
+                  className={`group inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b border-gold-500/60 pb-1 text-xs font-semibold uppercase tracking-[0.16em] text-navy-900 transition-colors hover:border-forest-700 hover:text-forest-700 ${focusRing}`}
                 >
-                  Talk to us <ArrowUpRight size={16} />
+                  Commission a piece <ArrowUpRight size={14} />
                 </a>
+              ) : (
+                <Link
+                  to="/contact"
+                  className={`group inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b border-gold-500/60 pb-1 text-xs font-semibold uppercase tracking-[0.16em] text-navy-900 transition-colors hover:border-forest-700 hover:text-forest-700 ${focusRing}`}
+                >
+                  Contact the atelier <ArrowRight size={14} />
+                </Link>
               )}
-            </div>
+            </motion.div>
           </div>
-        </Reveal>
-      </section>
 
-      <section className="grid lg:grid-cols-2">
-        <motion.div
-          className="tone-dark relative overflow-hidden bg-linear-to-br from-navy-950 via-navy-900 to-forest-900 px-6 py-16 text-cream-100 sm:px-[8%] lg:px-[11%] lg:py-20"
-          initial={{ opacity: 0, y: 26 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.7, ease: EASE }}
-        >
-          <div className="pointer-events-none absolute -right-16 top-0 h-64 w-64 rounded-full bg-gold-500/15 blur-3xl" />
-          <div className="relative z-10">
-            <span className={`${eyebrow} text-gold-300`}>THE CUSTOMIZE PART</span>
-            <h2 className="my-6 font-serif text-[clamp(2.4rem,4.8vw,3.8rem)] font-semibold leading-[1.08] tracking-[-0.04em] text-cream-50">
-              Your name, your brand,
-              <br />
-              <em className="bg-linear-to-r from-gold-300 via-gold-400 to-gold-600 bg-clip-text font-hero font-normal italic text-transparent">
-                your idea.
-              </em>
-            </h2>
-            <p className="mb-8 max-w-[380px] text-[12px] leading-[2] text-cream-200/65">
-              Personalisation is not an afterthought here — it is the point. A
-              name pressed into leather, a monogram on a watch dial, a logo on a
-              cap or a set made for your team. You choose the piece; we make it
-              unmistakably yours.
-            </p>
-            <div className="flex flex-col gap-5">
-              {customOptions.map(({ icon: Icon, title, text }) => (
-                <div key={title} className="flex gap-4">
-                  <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full border border-gold-400/30 bg-white/5 text-gold-300">
-                    <Icon size={16} />
-                  </span>
-                  <div>
-                    <h3 className="font-serif text-[18px] font-semibold tracking-[-0.01em] text-cream-50">{title}</h3>
-                    <p className="mt-1 max-w-[300px] text-[10.5px] leading-[1.8] text-cream-200/60">{text}</p>
-                  </div>
+          <motion.div
+            className="relative"
+            {...(reduceMotion
+              ? {}
+              : {
+                  initial: { opacity: 0, y: 20 },
+                  animate: { opacity: 1, y: 0 },
+                  transition: { duration: 0.75, delay: 0.14, ease: EASE },
+                })}
+          >
+            <div className="grid grid-cols-12 items-end gap-4 sm:gap-5">
+              <figure className="tone-dark col-span-8 overflow-hidden rounded-sm bg-cream-300 shadow-[0_28px_60px_-34px_rgba(6,19,34,0.45)]">
+                <img
+                  src={studioImages.navySuitHero}
+                  alt="Tailored double-breasted navy suit crafted by Stylish Steps Collection"
+                  loading="eager"
+                  className="aspect-[4/5] w-full object-cover object-top transition-transform duration-700 ease-out hover:scale-[1.03]"
+                />
+              </figure>
+
+              <div className="col-span-4 flex flex-col gap-4">
+                <figure className="tone-dark overflow-hidden rounded-sm bg-cream-300 shadow-[0_20px_44px_-28px_rgba(6,19,34,0.4)]">
+                  <img
+                    src={studioImages.tailoredDressBlazer}
+                    alt="Tailored ivory dress blazer silhouette"
+                    loading="eager"
+                    className="aspect-[3/4] w-full object-cover object-top transition-transform duration-700 ease-out hover:scale-[1.04]"
+                  />
+                </figure>
+                <div className="border-t border-navy-900/15 pt-3">
+                  <p className="text-xs font-semibold tabular-nums uppercase tracking-[0.16em] text-gold-700">
+                    01 / House Edit
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-navy-900/72">
+                    Cut, pressed, and personalised under one roof in Accra.
+                  </p>
                 </div>
-              ))}
+              </div>
             </div>
-            {whatsappUrl && (
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noreferrer noopener"
-                className={`group mt-8 inline-flex items-center gap-2.5 border-b border-gold-400/45 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-cream-100 transition-colors hover:border-gold-300 hover:text-gold-300 ${focusRing}`}
-              >
-                Send your idea on WhatsApp <ArrowUpRight size={16} />
-              </a>
-            )}
-          </div>
-          <div className="pointer-events-none absolute -bottom-16 right-[8%] font-serif text-[230px] leading-none text-white/[0.04]">
-            S.
-          </div>
-        </motion.div>
-
-        <motion.div
-          className="tone-dark relative min-h-[340px] overflow-hidden bg-cream-300 sm:min-h-[440px] lg:min-h-[560px]"
-          initial={{ opacity: 0, x: 26 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.7, ease: EASE, delay: 0.08 }}
-        >
-          <img
-            className="h-full w-full object-cover saturate-[0.8]"
-            src="https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=1200&q=85"
-            alt="Leather bag prepared for personalisation"
-            loading="lazy"
-          />
-          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-navy-950/60 via-navy-950/5 to-transparent" />
-          <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4 sm:inset-x-7 sm:bottom-7">
-            <span className="inline-flex items-center gap-2 rounded-full bg-cream-50/95 px-4 py-2 text-[8.5px] font-semibold uppercase tracking-[0.18em] text-navy-900 backdrop-blur-sm">
-              <BadgeCheck size={13} className="text-forest-700" />
-              Personalised in-house
-            </span>
-            <span className="hidden text-right font-serif text-[32px] italic leading-none text-cream-100/80 sm:block">
-              Yours.
-            </span>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </section>
 
-      <section className="grid lg:grid-cols-2">
-        <motion.div
-          className="relative bg-linear-to-br from-cream-200 via-gold-100/70 to-cream-300 px-6 py-14 sm:px-[8%] lg:self-center lg:px-[11%] lg:py-16"
-          initial={{ opacity: 0, x: -26 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.7, ease: EASE }}
-        >
-          <span className={eyebrow}>OUR STORY</span>
-          <h2 className="mt-4 font-serif text-[clamp(2.3rem,4.6vw,3.6rem)] font-semibold leading-[1.08] tracking-[-0.04em] text-navy-900">
-            Started in Accra,
-            <br />
-            <em className={accentText}>made for you.</em>
-          </h2>
-          <p className="mt-5 max-w-[420px] text-[12px] leading-[2] text-navy-900/60">
-            Stylish Steps Collection began with a simple belief: the pieces you
-            wear should say something about you. So we built a house that pairs a
-            considered collection — suits, dresses, tees, shoes, bags, caps,
-            jewellery, watches and gifts — with the freedom to customise any of
-            it.
-          </p>
-          <p className="mt-5 max-w-[420px] text-[12px] leading-[2] text-navy-900/60">
-            Every order passes through our hands, from the fabric chosen to the
-            name pressed into the leather. And when what you want isn’t in the
-            collection, we make it from your idea.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-x-8 gap-y-3 text-[9px] font-semibold uppercase tracking-[0.14em] text-navy-800/60">
-            <span className="inline-flex items-center gap-2">
-              <PenLine size={13} className="text-gold-600" /> Names & logos
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <Scissors size={13} className="text-gold-600" /> Made to measure
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <Gift size={13} className="text-gold-600" /> Gift ready
-            </span>
-          </div>
-        </motion.div>
-        <motion.div
-          className="tone-dark relative min-h-[320px] overflow-hidden bg-cream-300 sm:min-h-[420px] lg:min-h-[480px]"
-          initial={{ opacity: 0, x: 26 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.7, ease: EASE, delay: 0.08 }}
-        >
-          <img
-            className="h-full w-full object-cover object-[center_35%] saturate-[0.75]"
-            src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&q=85"
-            alt="Editorial fashion portrait in a tailored outfit"
-            loading="lazy"
-          />
-          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-navy-950/30 via-transparent to-transparent" />
-        </motion.div>
+      {/* 2. Atelier Pillars Strip */}
+      <section className={`border-y border-navy-900/10 bg-cream-50/75 py-10 sm:py-12 ${layoutX}`}>
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-navy-900/10">
+          {ATELIER_PILLARS.map((pillar, index) => (
+            <Reveal
+              key={pillar.num}
+              delay={index * 0.06}
+              y={16}
+              className={index === 0 ? "lg:pr-8" : index === 3 ? "lg:pl-8" : "lg:px-8"}
+            >
+              <span className="block text-xs font-semibold tabular-nums uppercase tracking-[0.18em] text-gold-700">
+                {pillar.num}
+              </span>
+              <h2 className="mt-2 font-serif text-lg font-bold tracking-[-0.02em] text-navy-900">
+                {pillar.title}
+              </h2>
+              <p className="mt-1.5 text-sm leading-[1.7] text-navy-900/75">
+                {pillar.detail}
+              </p>
+            </Reveal>
+          ))}
+        </div>
       </section>
 
-      <section className="px-5 pb-16 pt-16 sm:px-[4%] sm:pb-20 sm:pt-20 lg:px-[5.4%] lg:pb-20">
-        <Reveal className="mb-9 flex flex-col gap-4 sm:mb-11">
-          <div>
-            <span className={eyebrow}>ORDERING WITH US</span>
-            <h2 className={sectionTitle}>
-              Easy from first message <em className={accentText}>to doorstep.</em>
-            </h2>
-          </div>
-        </Reveal>
-        <motion.div
-          className="grid gap-8 sm:grid-cols-3 sm:gap-5"
-          variants={stagger}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, amount: 0.25 }}
-        >
-          {steps.map(({ icon: Icon, title, text }) => (
-            <motion.div key={title} variants={riseIn}>
-              <span className="block h-[2px] w-full bg-linear-to-r from-gold-600 via-gold-400 to-forest-600" />
-              <div className="pt-5">
-                <Icon size={20} className="text-gold-600" />
-                <h3 className="mb-2.5 mt-4 font-serif text-[23px] font-semibold tracking-[-0.02em] text-navy-900">
-                  {title}
+      {/* 3. Interactive Craft Showcase */}
+      <section className={`tone-dark relative overflow-hidden bg-linear-to-br from-navy-950 via-navy-900 to-forest-900 py-16 text-cream-100 sm:py-20 lg:py-24 ${layoutX}`}>
+        <div className="pointer-events-none absolute -right-24 top-0 h-96 w-96 rounded-full bg-gold-500/12 blur-3xl" />
+        <div className="pointer-events-none absolute -left-20 bottom-0 h-80 w-80 rounded-full bg-forest-600/20 blur-3xl" />
+
+        <div className="relative">
+          <Reveal className="flex flex-col gap-6 border-b border-white/12 pb-8 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <span className={`${eyebrow} text-gold-300`}>
+                <span className={eyebrowLine} />
+                THE CUSTOMIZE ATELIER
+              </span>
+              <h2 className="mt-4 max-w-[660px] font-serif text-[clamp(2.2rem,4.4vw,3.4rem)] font-bold leading-[1.08] tracking-[-0.035em] text-cream-50 [text-wrap:balance]">
+                Four disciplines, finished with{" "}
+                <em className="bg-linear-to-r from-gold-300 via-gold-400 to-gold-500 bg-clip-text font-serif font-bold italic text-transparent">
+                  your signature.
+                </em>
+              </h2>
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Atelier craft disciplines"
+              className="flex flex-wrap gap-2"
+            >
+              {CRAFT_DISCIPLINES.map((craft) => {
+                const isActive = craft.id === activeCraft.id;
+                return (
+                  <button
+                    key={craft.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveCraftId(craft.id)}
+                    className={`relative cursor-pointer rounded-sm border px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] whitespace-nowrap transition-colors ${focusRing} ${
+                      isActive
+                        ? "border-gold-400/60 text-navy-950"
+                        : "border-white/15 bg-white/[0.04] text-cream-100/80 hover:border-gold-400/35 hover:text-cream-50"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="about-craft-tab-bg"
+                        transition={{ duration: 0.3, ease: EASE }}
+                        className="absolute inset-0 rounded-sm bg-linear-to-r from-gold-400 to-gold-300"
+                      />
+                    )}
+                    <span className="relative z-10 inline-flex items-center gap-2">
+                      <span className="tabular-nums opacity-75">{craft.num}</span>
+                      <span>{craft.label}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </Reveal>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeCraft.id}
+              role="tabpanel"
+              initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -10 }}
+              transition={{ duration: 0.36, ease: EASE }}
+              className="mt-10 grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14"
+            >
+              <div>
+                <p className="text-xs font-semibold tabular-nums uppercase tracking-[0.18em] text-gold-300">
+                  Discipline {activeCraft.num} · {activeCraft.label}
+                </p>
+                <h3 className="mt-3 font-serif text-[clamp(1.65rem,3vw,2.35rem)] font-bold leading-[1.15] tracking-[-0.025em] text-cream-50 [text-wrap:balance]">
+                  {activeCraft.title}
                 </h3>
-                <p className="text-[11px] leading-[1.9] text-navy-900/55">{text}</p>
+                <p className="mt-4 max-w-[490px] text-[15px] leading-[1.82] text-cream-200/82">
+                  {activeCraft.summary}
+                </p>
+
+                <dl className="mt-8 divide-y divide-white/12 border-y border-white/12">
+                  {activeCraft.specs.map((spec) => (
+                    <div
+                      key={spec.label}
+                      className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+                    >
+                      <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-gold-300">
+                        {spec.label}
+                      </dt>
+                      <dd className="text-sm text-cream-100/88 sm:text-right">
+                        {spec.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+
+                <div className="mt-8 flex flex-wrap items-center gap-5">
+                  <Link
+                    to="/shop"
+                    className={`${btnGold} whitespace-nowrap shrink-0`}
+                  >
+                    Shop {activeCraft.label.split("&")[0].trim()} <ArrowRight size={15} />
+                  </Link>
+                  {whatsappUrl && (
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b border-gold-300/45 pb-1 text-xs font-semibold uppercase tracking-[0.16em] text-cream-100 transition-colors hover:border-gold-300 hover:text-gold-300 ${focusRing}`}
+                    >
+                      Request custom finish <ArrowUpRight size={14} />
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-12 items-end gap-4">
+                <figure className="col-span-7 overflow-hidden rounded-sm bg-navy-900">
+                  <img
+                    src={activeCraft.primaryImage}
+                    alt={activeCraft.primaryAlt}
+                    className="aspect-[4/5] w-full object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
+                  />
+                </figure>
+                <figure className="col-span-5 overflow-hidden rounded-sm bg-navy-900">
+                  <img
+                    src={activeCraft.secondaryImage}
+                    alt={activeCraft.secondaryAlt}
+                    className="aspect-[3/4] w-full object-cover transition-transform duration-700 ease-out hover:scale-[1.04]"
+                  />
+                </figure>
               </div>
             </motion.div>
-          ))}
-        </motion.div>
+          </AnimatePresence>
+        </div>
       </section>
 
-      <Reveal className="tone-dark relative mx-5 my-12 overflow-hidden rounded-sm bg-linear-to-br from-navy-950 via-navy-900 to-forest-900 px-6 py-16 text-center text-cream-100 sm:mx-[4%] lg:mx-[5.4%] lg:py-20">
+      {/* 4. House Story & Ordering Rhythm */}
+      <section className={`py-16 sm:py-20 lg:py-24 ${layoutX}`}>
+        <div className="grid gap-14 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16">
+          <Reveal>
+            <span className={eyebrow}>
+              <span className={eyebrowLine} />
+              OUR STORY
+            </span>
+            <h2 className={`${sectionTitle} [text-wrap:balance]`}>
+              Started in Accra,{" "}
+              <em className={accentText}>built to keep.</em>
+            </h2>
+            <p className="mt-6 max-w-[520px] text-[15.5px] leading-[1.85] text-navy-900/80">
+              Stylish Steps Collection began with one conviction: the things you
+              step out in — and the gifts you hand someone important — should never
+              feel anonymous. We pair ready-to-wear tailoring and polished everyday
+              accessories with studio-grade customisation.
+            </p>
+            <p className="mt-4 max-w-[520px] text-[15.5px] leading-[1.85] text-navy-900/78">
+              Every piece passes through our hands before dispatch, from inspecting
+              the stitch on a lapel to embossing a briefcase or engraving a clasp.
+              When your exact idea isn’t on the shelf, we source and finish it to
+              your brief.
+            </p>
+
+            <div className="mt-9 grid grid-cols-2 gap-4">
+              <figure className="tone-dark overflow-hidden rounded-sm bg-cream-300">
+                <img
+                  src={studioImages.brogueShoes}
+                  alt="Classic polished leather brogues"
+                  loading="lazy"
+                  className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out hover:scale-[1.04]"
+                />
+              </figure>
+              <figure className="tone-dark overflow-hidden rounded-sm bg-cream-300">
+                <img
+                  src={studioImages.engravedJewelry}
+                  alt="Hand-engraved pendant and bracelet keepsakes"
+                  loading="lazy"
+                  className="aspect-[4/3] w-full object-cover transition-transform duration-700 ease-out hover:scale-[1.04]"
+                />
+              </figure>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.08} className="flex flex-col justify-between rounded-sm border border-navy-900/12 bg-cream-50/75 p-6 sm:p-9 lg:p-10">
+            <div>
+              <span className={eyebrow}>ORDERING WITH US</span>
+              <h3 className="mt-3 font-serif text-[clamp(1.75rem,3vw,2.4rem)] font-bold leading-[1.14] tracking-[-0.03em] text-navy-900">
+                Effortless from brief to doorstep.
+              </h3>
+              <p className="mt-3 text-sm leading-[1.75] text-navy-900/72">
+                Whether you order directly online or message our team with custom
+                notes, the path is transparent at every step.
+              </p>
+
+              <ol className="mt-8 divide-y divide-navy-900/10 border-t border-navy-900/10">
+                {ORDER_STEPS.map((step) => (
+                  <li key={step.num} className="grid grid-cols-[auto_1fr] gap-5 py-6">
+                    <span className="pt-0.5 font-serif text-lg font-bold tabular-nums text-gold-700">
+                      {step.num}
+                    </span>
+                    <div>
+                      <h4 className="font-serif text-lg font-bold tracking-[-0.015em] text-navy-900">
+                        {step.title}
+                      </h4>
+                      <p className="mt-1.5 text-sm leading-[1.75] text-navy-900/75">
+                        {step.text}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-navy-900/12 pt-6">
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] text-navy-900/68">
+                Cash on Delivery & Mobile Money
+              </span>
+              <Link
+                to="/shop"
+                className={`inline-flex items-center gap-2 whitespace-nowrap text-xs font-semibold uppercase tracking-[0.16em] text-forest-700 transition-colors hover:text-gold-700 ${focusRing}`}
+              >
+                Browse ready pieces <ArrowRight size={14} />
+              </Link>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 5. Direct Studio Concierge Invitation (Full Width) */}
+      <section className="tone-dark relative w-full overflow-hidden bg-linear-to-br from-navy-950 via-navy-900 to-forest-900 px-5 py-16 text-center text-cream-100 sm:px-[4%] sm:py-20 lg:px-[5.4%] lg:py-24">
         <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-[34rem] -translate-x-1/2 rounded-full bg-gold-500/15 blur-3xl" />
-        <div className="relative">
-          <span className={`${eyebrow} justify-center text-gold-300`}>READY WHEN YOU ARE</span>
-          <h2 className="mx-auto mt-4 max-w-[640px] font-serif text-[clamp(2.4rem,5vw,3.8rem)] font-semibold leading-[1.08] tracking-[-0.04em] text-cream-50">
+
+        <Reveal className="relative mx-auto max-w-[960px]">
+          <span className="inline-block text-xs font-semibold uppercase tracking-[0.2em] text-gold-300">
+            READY WHEN YOU ARE
+          </span>
+          <h2 className="mx-auto mt-4 max-w-[660px] font-serif text-[clamp(2.3rem,4.8vw,3.8rem)] font-bold leading-[1.08] tracking-[-0.04em] text-cream-50 [text-wrap:balance]">
             Tell us what{" "}
-            <em className="bg-linear-to-r from-gold-300 via-gold-400 to-gold-600 bg-clip-text font-hero font-normal italic text-transparent">
+            <em className="bg-linear-to-r from-gold-300 via-gold-400 to-gold-500 bg-clip-text font-serif font-bold italic text-transparent">
               you have in mind.
             </em>
           </h2>
-          <p className="mx-auto mt-5 max-w-[440px] text-[11.5px] leading-[1.9] text-cream-200/60">
+          <p className="mx-auto mt-5 max-w-[480px] text-[15px] leading-[1.8] text-cream-200/80">
             One message is all it takes. We’ll help with sizing, materials,
             personalisation and delivery.
           </p>
 
-          <div className="mx-auto mt-8 grid max-w-[760px] gap-3 sm:grid-cols-3">
+          <div className="mx-auto mt-9 grid max-w-[820px] gap-3.5 sm:grid-cols-3">
             {whatsappUrl && (
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                className={`group flex flex-col items-center gap-2 rounded-sm border border-white/12 bg-white/5 px-4 py-5 transition-colors hover:border-gold-400/50 hover:bg-white/10 ${focusRing}`}
+                className={`group flex flex-col items-center justify-center gap-2 rounded-sm border border-white/12 bg-white/[0.04] px-5 py-6 transition-colors hover:border-gold-400/50 hover:bg-white/[0.08] ${focusRing}`}
               >
                 <MessageCircle size={18} className="text-gold-300" />
-                <span className="text-[8px] font-semibold uppercase tracking-[0.18em] text-cream-200/55">WhatsApp</span>
-                <span className="text-[11px] text-cream-50">{phoneDisplay || "Message us"}</span>
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-cream-200/75">
+                  WhatsApp
+                </span>
+                <span className="text-sm font-medium text-cream-50">
+                  {phoneDisplay || "Message us"}
+                </span>
               </a>
             )}
             {settings.instagram_url && (
@@ -491,11 +586,15 @@ export default function AboutPage() {
                 href={settings.instagram_url}
                 target="_blank"
                 rel="noreferrer noopener"
-                className={`group flex flex-col items-center gap-2 rounded-sm border border-white/12 bg-white/5 px-4 py-5 transition-colors hover:border-gold-400/50 hover:bg-white/10 ${focusRing}`}
+                className={`group flex flex-col items-center justify-center gap-2 rounded-sm border border-white/12 bg-white/[0.04] px-5 py-6 transition-colors hover:border-gold-400/50 hover:bg-white/[0.08] ${focusRing}`}
               >
                 <Instagram size={18} className="text-gold-300" />
-                <span className="text-[8px] font-semibold uppercase tracking-[0.18em] text-cream-200/55">Instagram</span>
-                <span className="text-[11px] text-cream-50">{instagramHandle ?? "Follow us"}</span>
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-cream-200/75">
+                  Instagram
+                </span>
+                <span className="text-sm font-medium text-cream-50">
+                  {instagramHandle ?? "Follow us"}
+                </span>
               </a>
             )}
             {settings.tiktok_url && (
@@ -503,35 +602,43 @@ export default function AboutPage() {
                 href={settings.tiktok_url}
                 target="_blank"
                 rel="noreferrer noopener"
-                className={`group flex flex-col items-center gap-2 rounded-sm border border-white/12 bg-white/5 px-4 py-5 transition-colors hover:border-gold-400/50 hover:bg-white/10 ${focusRing}`}
+                className={`group flex flex-col items-center justify-center gap-2 rounded-sm border border-white/12 bg-white/[0.04] px-5 py-6 transition-colors hover:border-gold-400/50 hover:bg-white/[0.08] ${focusRing}`}
               >
                 <Music2 size={18} className="text-gold-300" />
-                <span className="text-[8px] font-semibold uppercase tracking-[0.18em] text-cream-200/55">TikTok</span>
-                <span className="text-[11px] text-cream-50">{tiktokHandle ?? "Watch our clips"}</span>
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-cream-200/75">
+                  TikTok
+                </span>
+                <span className="text-sm font-medium text-cream-50">
+                  {tiktokHandle ?? "Watch our clips"}
+                </span>
               </a>
             )}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-6">
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-6">
             {whatsappUrl && (
               <a
                 href={whatsappUrl}
                 target="_blank"
                 rel="noreferrer noopener"
-                className={btnGold}
+                className={`${btnGold} whitespace-nowrap shrink-0`}
               >
                 <Phone size={15} /> Chat on WhatsApp
               </a>
             )}
             <Link
               to="/shop"
-              className="group inline-flex items-center gap-2 border-b border-cream-100/30 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-cream-100 transition-colors hover:border-gold-300 hover:text-gold-300"
+              className={`group inline-flex shrink-0 items-center gap-2 whitespace-nowrap border-b border-cream-100/35 pb-1 text-xs font-semibold uppercase tracking-[0.16em] text-cream-100 transition-colors hover:border-gold-300 hover:text-gold-300 ${focusRing}`}
             >
-              Shop the collection <ArrowRight size={14} />
+              Shop the collection{" "}
+              <ArrowRight
+                size={14}
+                className="transition-transform group-hover:translate-x-0.5"
+              />
             </Link>
           </div>
-        </div>
-      </Reveal>
+        </Reveal>
+      </section>
     </main>
   );
 }

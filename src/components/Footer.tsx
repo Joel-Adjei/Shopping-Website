@@ -17,21 +17,21 @@ export default function Footer() {
             to="/"
             className={`group flex w-max flex-col gap-2 ${focusRing}`}
           >
-            <span className="relative inline-flex items-start font-serif text-[22px] font-semibold leading-none tracking-[0.02em] text-cream-50">
+            <span className="relative inline-flex items-start font-serif text-[24px] font-semibold leading-none tracking-[0.02em] text-cream-50">
               SSC
-              <span className="ml-0.5 mt-[-2px] text-[9px] text-gold-400">®</span>
+              <span className="ml-0.5 mt-[-2px] text-xs text-gold-400">®</span>
             </span>
-            <span className="bg-linear-to-r from-gold-300 via-gold-400 to-gold-600 bg-clip-text text-[7px] font-semibold uppercase tracking-[0.28em] text-transparent">
+            <span className="bg-linear-to-r from-gold-300 via-gold-400 to-gold-600 bg-clip-text text-[11px] font-semibold uppercase tracking-[0.22em] text-transparent">
               Stylish Steps Collection
             </span>
           </Link>
-          <p className="font-serif text-[16px] italic text-cream-200/70 sm:text-center">
+          <p className="font-serif text-[17px] italic text-cream-200/80 sm:text-center">
             Thoughtful fashion for a life well lived.
           </p>
           <div className="flex items-center gap-6 sm:justify-start lg:justify-end">
             <Link
               to="/contact"
-              className={`text-[9px] uppercase tracking-[0.16em] text-cream-200/80 transition-colors hover:text-gold-300 ${focusRing}`}
+              className={`text-xs font-medium uppercase tracking-[0.14em] text-cream-200/90 transition-colors hover:text-gold-300 ${focusRing}`}
             >
               Contact us
             </Link>
@@ -51,14 +51,14 @@ export default function Footer() {
                 href={`https://wa.me/${whatsapp}`}
                 target="_blank"
                 rel="noreferrer noopener"
-                className={`text-[9px] uppercase tracking-[0.16em] text-cream-200/80 transition-colors hover:text-gold-300 ${focusRing}`}
+                className={`text-xs font-medium uppercase tracking-[0.14em] text-cream-200/90 transition-colors hover:text-gold-300 ${focusRing}`}
               >
                 WhatsApp us
               </a>
             )}
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-5 text-[7px] uppercase tracking-[0.15em] text-cream-200/45 sm:text-[8px]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-5 text-[11px] uppercase tracking-[0.14em] text-cream-200/65 sm:text-xs">
           <span>© 2026 {settings.store_name}</span>
           <span className="hidden sm:inline">Made with intention</span>
           <span>{settings.contact_address || "Accra, Ghana"}</span>

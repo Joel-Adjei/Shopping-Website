@@ -38,10 +38,10 @@ function Channel({ icon: Icon, label, value, href, external }: ChannelProps) {
         <Icon size={17} />
       </span>
       <span className="min-w-0">
-        <span className="block text-[8px] font-semibold uppercase tracking-[0.16em] text-navy-900/40">
+        <span className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-navy-900/55">
           {label}
         </span>
-        <span className="mt-0.5 block truncate text-[12px] text-navy-900">{value}</span>
+        <span className="mt-0.5 block truncate text-sm text-navy-900">{value}</span>
       </span>
       {href && (
         <ArrowRight
@@ -129,7 +129,7 @@ export default function ContactPage() {
             </h1>
           </Reveal>
           <Reveal delay={0.16}>
-            <p className="mt-5 max-w-[520px] text-[13px] leading-[1.95] text-navy-900/60">
+            <p className="mt-5 max-w-[520px] text-[15px] leading-[1.85] text-navy-900/75">
               Questions about a piece, a customisation idea or an order on its way? Send a note
               and the studio will reply personally — usually within one working day.
             </p>
@@ -139,7 +139,7 @@ export default function ContactPage() {
               {["Based in Accra", "Nationwide delivery", "Custom orders welcome"].map((chip) => (
                 <span
                   key={chip}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-navy-900/10 bg-cream-50/60 px-3 py-1.5 text-[9px] font-medium uppercase tracking-[0.1em] text-navy-800/75 backdrop-blur-sm"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-navy-900/12 bg-cream-50/70 px-3.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.1em] text-navy-800/85 backdrop-blur-sm"
                 >
                   <span className="h-1 w-1 rounded-full bg-gold-500" />
                   {chip}
@@ -154,10 +154,10 @@ export default function ContactPage() {
         <div className="mx-auto grid max-w-[1200px] items-start gap-5 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6">
           <Reveal className={`${panel} p-5 sm:p-7`}>
             <span className={eyebrow}>SEND A NOTE</span>
-            <h2 className="mt-3 font-serif text-[clamp(1.7rem,3.2vw,2.2rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-navy-900">
+            <h2 className="mt-3 font-serif text-[clamp(1.7rem,3.2vw,2.2rem)] font-bold leading-[1.1] tracking-[-0.03em] text-navy-900">
               What can we help with?
             </h2>
-            <p className="mt-2 text-[11px] leading-relaxed text-navy-900/50">
+            <p className="mt-2 text-sm leading-relaxed text-navy-900/65">
               Your message opens in WhatsApp, ready to send to the studio.
             </p>
 
@@ -176,7 +176,9 @@ export default function ContactPage() {
                   />
                 </label>
                 <label className={fieldLabel}>
-                  Email <span className="normal-case tracking-normal text-navy-900/35">(optional)</span>
+                  <span>
+                    Email <span className="normal-case tracking-normal text-navy-900/50">(optional)</span>
+                  </span>
                   <input
                     className={fieldInput}
                     type="email"
@@ -208,11 +210,11 @@ export default function ContactPage() {
                 {whatsappUrl ? "Send via WhatsApp" : "Send by email"} <ArrowRight size={16} />
               </button>
               {!sendUrl && (
-                <p className="text-[10px] leading-relaxed text-navy-900/50">
+                <p className="text-xs leading-relaxed text-navy-900/65">
                   Add a WhatsApp number or support email in the admin settings to receive messages.
                 </p>
               )}
-              <p className="text-[9px] leading-relaxed text-navy-900/40">
+              <p className="text-xs leading-relaxed text-navy-900/55">
                 Prefer email? Write to{" "}
                 {settings.support_email ? (
                   <a
@@ -273,7 +275,7 @@ export default function ContactPage() {
               <div className="pointer-events-none absolute -bottom-16 -right-10 h-48 w-48 rounded-full bg-gold-500/15 blur-3xl" />
               <div className="relative">
                 <span className={`${eyebrow} text-gold-300`}>FOLLOW THE STUDIO</span>
-                <p className="mt-3 max-w-[300px] text-[11px] leading-relaxed text-cream-200/70">
+                <p className="mt-3 max-w-[300px] text-sm leading-relaxed text-cream-200/80">
                   New arrivals, restocks and behind-the-scenes work, shared as it happens.
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -282,7 +284,7 @@ export default function ContactPage() {
                       href={settings.instagram_url}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className={`inline-flex items-center gap-2 rounded-full border border-white/15 px-3.5 py-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-cream-100 transition-colors hover:border-gold-400/60 hover:bg-white/10 hover:text-gold-300 ${focusRing}`}
+                      className={`inline-flex items-center gap-2 rounded-full border border-white/15 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-cream-100 transition-colors hover:border-gold-400/60 hover:bg-white/10 hover:text-gold-300 ${focusRing}`}
                     >
                       <Instagram size={14} /> Instagram
                     </a>
@@ -292,7 +294,7 @@ export default function ContactPage() {
                       href={settings.tiktok_url}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className={`inline-flex items-center gap-2 rounded-full border border-white/15 px-3.5 py-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-cream-100 transition-colors hover:border-gold-400/60 hover:bg-white/10 hover:text-gold-300 ${focusRing}`}
+                      className={`inline-flex items-center gap-2 rounded-full border border-white/15 px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-cream-100 transition-colors hover:border-gold-400/60 hover:bg-white/10 hover:text-gold-300 ${focusRing}`}
                     >
                       <Music2 size={14} /> TikTok
                     </a>
@@ -308,8 +310,8 @@ export default function ContactPage() {
               <dl className="mt-4 flex flex-col divide-y divide-navy-900/8">
                 {hours.map((slot) => (
                   <div key={slot.day} className="flex items-center justify-between gap-4 py-2 first:pt-0 last:pb-0">
-                    <dt className="text-[11px] text-navy-900/60">{slot.day}</dt>
-                    <dd className="text-[10px] font-medium uppercase tracking-[0.08em] text-navy-900">
+                    <dt className="text-sm text-navy-900/75">{slot.day}</dt>
+                    <dd className="text-xs font-medium uppercase tracking-[0.08em] text-navy-900">
                       {slot.time}
                     </dd>
                   </div>
@@ -320,7 +322,7 @@ export default function ContactPage() {
         </div>
 
         <Reveal className="mx-auto mt-12 flex max-w-[1200px] flex-wrap items-center justify-between gap-4 border-t border-navy-900/10 pt-6 sm:mt-14">
-          <p className="text-[10px] leading-relaxed text-navy-900/50">
+          <p className="text-xs leading-relaxed text-navy-900/65">
             Shopping for something specific? The full collection is always open.
           </p>
           <Link to="/shop" className={textLink}>

@@ -1,26 +1,32 @@
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { studioImages } from "../assets/asset";
 
 const EASE = [0.22, 0.61, 0.36, 1] as const;
 
 const heroSlides = [
   {
-    kicker: "STEP INTO YOUR STYLE",
+    kicker: "TAILORED FOR EVERY STEP",
     title: (
       <>
         Every step
         <br />
-        <em className="font-hero font-normal italic tracking-[-0.02em] text-gold-300">
+        <em className="font-serif font-semibold italic tracking-[-0.02em] text-gold-300">
           starts with you.
         </em>
       </>
     ),
-    body: "Discover shoes and fashion pieces that bring comfort, confidence and personality to every moment.",
-    image:
-      "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=1900&q=90",
-    label: "The everyday edit",
+    body: "Bespoke suits, handcrafted brogues, watches, and personalised pieces — curated and finished in Accra.",
+    image: studioImages.navySuitHero,
+    label: "Midnight tailored suiting",
   },
   {
     kicker: "MADE TO MAKE AN IMPRESSION",
@@ -28,31 +34,29 @@ const heroSlides = [
       <>
         Walk bold.
         <br />
-        <em className="font-hero font-normal italic tracking-[-0.02em] text-gold-300">
+        <em className="font-serif font-semibold italic tracking-[-0.02em] text-gold-300">
           Live beautifully.
         </em>
       </>
     ),
-    body: "From everyday essentials to statement looks, find pieces that make every outfit feel intentional.",
-    image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1900&q=90",
-    label: "The statement edit",
+    body: "From sculpted blazers and dresses to everyday leather carryalls, find pieces that make every outfit intentional.",
+    image: studioImages.tailoredDressBlazer,
+    label: "Sculpted ivory tailoring",
   },
   {
-    kicker: "YOUR STYLE, YOUR STORY",
+    kicker: "YOUR STYLE, YOUR MARK",
     title: (
       <>
-        Find your
+        Finished
         <br />
-        <em className="font-hero font-normal italic tracking-[-0.02em] text-gold-300">
-          next favourite.
+        <em className="font-serif font-semibold italic tracking-[-0.02em] text-gold-300">
+          just for you.
         </em>
       </>
     ),
-    body: "Explore a collection curated for your pace, your plans and the way you want to show up.",
-    image:
-      "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1900&q=90",
-    label: "New season finds",
+    body: "Engraved bracelets, necklaces, watches, caps, and monogrammed gift sets crafted for lasting impressions.",
+    image: studioImages.watchGiftBox,
+    label: "Watches & engraved sets",
   },
 ];
 
@@ -63,6 +67,18 @@ function HeroCarousel() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const reduceMotion = useReducedMotion();
+  const heroRef = useRef<HTMLElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
+  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.07]);
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, -34]);
+  const copyOpacity = useTransform(scrollYProgress, [0, 0.72], [1, 0.15]);
+  const cueOpacity = useTransform(scrollYProgress, [0, 0.18], [1, 0]);
 
   useEffect(() => {
     if (paused || reduceMotion) return;
@@ -80,6 +96,7 @@ function HeroCarousel() {
 
   return (
     <section
+      ref={heroRef}
       aria-roledescription="carousel"
       aria-label="Featured collections"
       className="tone-dark relative isolate h-[calc(100svh-72px)] max-h-[860px] min-h-[560px] w-full overflow-hidden bg-navy-950 text-cream-50 sm:h-[calc(100svh-78px)] lg:h-[calc(100svh-86px)]"
@@ -88,38 +105,47 @@ function HeroCarousel() {
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
     >
-      <AnimatePresence mode="wait">
-        <motion.img
-          key={slide.image}
-          className="absolute inset-0 h-full w-full object-cover object-center"
-          src={slide.image}
-          alt={slide.label}
-          initial={reduceMotion ? false : { opacity: 0, scale: 1.06 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{
-            opacity: { duration: 0.7 },
-            scale: { duration: 7, ease: "linear" },
-          }}
-        />
-      </AnimatePresence>
+      <motion.div
+        className="absolute inset-0 will-change-transform"
+        style={reduceMotion ? undefined : { y: bgY, scale: bgScale }}
+      >
+        <AnimatePresence mode="wait">
+          <motion.img
+            key={slide.image}
+            className="absolute inset-0 h-full w-full object-cover object-center"
+            src={slide.image}
+            alt={slide.label}
+            initial={reduceMotion ? false : { opacity: 0, scale: 1.06 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{
+              opacity: { duration: 0.7 },
+              scale: { duration: 7, ease: "linear" },
+            }}
+          />
+        </AnimatePresence>
+      </motion.div>
 
       {/* Dark scrim keeps the copy readable over any photo. */}
+      <div className="pointer-events-none absolute inset-0 bg-navy-950/30 sm:bg-transparent" />
       <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-navy-950/95 via-navy-950/60 to-navy-950/10" />
       <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-navy-950/85 via-transparent to-navy-950/25" />
 
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] items-center px-5 sm:px-[4%] lg:px-[5.4%]">
+      <motion.div
+        className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] items-center justify-center px-5 will-change-transform sm:justify-start sm:px-[4%] lg:px-[5.4%]"
+        style={reduceMotion ? undefined : { y: copyY, opacity: copyOpacity }}
+      >
         <AnimatePresence mode="wait">
           <motion.div
             key={`copy-${active}`}
-            className="max-w-[660px] pb-24 sm:pb-14 lg:pb-2"
+            className="flex w-full max-w-[660px] flex-col items-center pb-24 text-center sm:items-start sm:pb-14 sm:text-left lg:pb-2"
             initial={reduceMotion ? false : { opacity: 0, x: -28 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -18 }}
             transition={{ duration: 0.55, ease: EASE }}
           >
-            <span className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.24em] text-gold-300">
-              <span className="inline-block h-px w-8 bg-linear-to-r from-gold-400 to-transparent" />
+            <span className="flex items-center justify-center gap-3 text-xs font-semibold uppercase tracking-[0.2em] text-gold-300 sm:justify-start">
+              <span className="hidden h-px w-8 bg-linear-to-r from-gold-400 to-transparent sm:inline-block" />
               {slide.kicker}
             </span>
 
@@ -127,13 +153,13 @@ function HeroCarousel() {
               {slide.title}
             </h1>
 
-            <p className="mt-5 max-w-[430px] text-[14px] leading-[1.75] text-cream-100/75 sm:text-[15px]">
+            <p className="mx-auto mt-5 max-w-[430px] text-[15px] leading-[1.75] text-cream-100/85 sm:mx-0 sm:text-base">
               {slide.body}
             </p>
 
             <Link
               to="/shop"
-              className="group mt-8 inline-flex h-12 items-center justify-center gap-3 bg-cream-50 px-8 text-[11px] font-semibold uppercase tracking-[0.18em] text-navy-950 transition-colors duration-300 hover:bg-gold-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream-50"
+              className="group mt-8 inline-flex h-12 items-center justify-center gap-3 bg-cream-50 px-8 text-xs font-semibold uppercase tracking-[0.16em] text-navy-950 transition-colors duration-300 hover:bg-gold-400 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream-50"
             >
               Shop the collection
               <ArrowRight
@@ -143,7 +169,27 @@ function HeroCarousel() {
             </Link>
           </motion.div>
         </AnimatePresence>
-      </div>
+      </motion.div>
+
+      {/* Editorial scroll prompt that fades cleanly once scrolling begins */}
+      <motion.div
+        aria-hidden="true"
+        style={reduceMotion ? undefined : { opacity: cueOpacity }}
+        className="pointer-events-none absolute bottom-6 left-5 z-20 hidden items-center gap-3 sm:left-[4%] sm:flex lg:bottom-8 lg:left-[5.4%]"
+      >
+        <span className="relative h-8 w-px overflow-hidden bg-cream-100/20">
+          {!reduceMotion && (
+            <motion.span
+              className="absolute inset-x-0 top-0 h-4 bg-gold-300"
+              animate={{ y: [-16, 32] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+            />
+          )}
+        </span>
+        <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-cream-100/70">
+          Scroll to explore
+        </span>
+      </motion.div>
 
       <button
         className={`${arrowButton} left-3`}
@@ -161,7 +207,7 @@ function HeroCarousel() {
       </button>
 
       <div className="absolute bottom-5 right-5 z-20 flex items-end gap-2 sm:bottom-7 sm:right-[4%] lg:bottom-8 lg:right-[5.4%]">
-        <span className="mb-1 mr-1 hidden text-[10px] font-medium tabular-nums tracking-[0.22em] text-cream-100/60 sm:block">
+        <span className="mb-1 mr-1 hidden text-xs font-medium tabular-nums tracking-[0.18em] text-cream-100/75 sm:block">
           {String(active + 1).padStart(2, "0")} / {String(heroSlides.length).padStart(2, "0")}
         </span>
         {heroSlides.map((item, index) => (

@@ -1,9 +1,12 @@
-import { lazy, Suspense, useEffect } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { AnimatePresence } from 'framer-motion'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import AdminLayout from './components/AdminLayout'
 import AdminRoute from './components/AdminRoute'
 import AppLayout from './components/AppLayout'
+import BrandLoader from './components/BrandLoader'
 import { useAuthStore } from './stores/useAuthStore'
+import { useThemeStore } from './stores/useThemeStore'
 
 // Every page lives in its own file and is code-split into its own chunk.
 const HomePage = lazy(() => import('./pages/HomePage'))
@@ -21,39 +24,61 @@ const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
 
 function App() {
   const initAuth = useAuthStore((state) => state.init)
+  const storefrontTheme = useThemeStore((state) => state.theme)
+  const { pathname } = useLocation()
+  const tone = pathname.startsWith('/admin') ? 'light' : storefrontTheme
+  const [booting, setBooting] = useState(true)
 
   useEffect(() => {
     void initAuth()
   }, [initAuth])
 
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timer = window.setTimeout(() => setBooting(false), prefersReduced ? 350 : 1050)
+    return () => window.clearTimeout(timer)
+  }, [])
+
   return (
-    <Routes>
-      {/* The login screen is standalone: no storefront header, footer or bag drawer. */}
-      <Route path="/admin/login" element={<Page><AdminLoginPage /></Page>} />
-      <Route element={<AppLayout />}>
-        <Route path="/" element={<Page><HomePage /></Page>} />
-        <Route path="/shop" element={<Page><ShopPage /></Page>} />
-        <Route path="/product/:slug" element={<Page><ProductPage /></Page>} />
-        <Route path="/about" element={<Page><AboutPage /></Page>} />
-        <Route path="/contact" element={<Page><ContactPage /></Page>} />
-        <Route path="/checkout" element={<Page><CheckoutPage /></Page>} />
-        <Route
-          path="/admin"
-          element={
-            <AdminRoute>
-              <AdminLayout />
-            </AdminRoute>
-          }
-        >
-          <Route index element={<AdminDashboardPage />} />
-          <Route path="products" element={<AdminProductsPage />} />
-          <Route path="products/new" element={<AdminProductFormPage />} />
-          <Route path="products/:id/edit" element={<AdminProductFormPage />} />
-          <Route path="settings" element={<AdminSettingsPage />} />
+    <>
+      <AnimatePresence>
+        {booting && (
+          <div data-theme={tone}>
+            <BrandLoader variant="fullscreen" />
+          </div>
+        )}
+      </AnimatePresence>
+
+      <Routes>
+        {/* The login screen is standalone: no storefront header, footer or bag drawer. */}
+        <Route path="/admin/login" element={<Page><AdminLoginPage /></Page>} />
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<Page><HomePage /></Page>} />
+          <Route path="/shop" element={<Page><ShopPage /></Page>} />
+          <Route path="/product/:slug" element={<Page><ProductPage /></Page>} />
+          <Route path="/about" element={<Page><AboutPage /></Page>} />
+          <Route path="/contact" element={<Page><ContactPage /></Page>} />
+          <Route path="/checkout" element={<Page><CheckoutPage /></Page>} />
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <AdminLayout />
+              </AdminRoute>
+            }
+          >
+            <Route index element={<AdminDashboardPage />} />
+            <Route path="products" element={<AdminProductsPage />} />
+            <Route path="products/new" element={<AdminProductFormPage />} />
+            <Route path="products/:id/edit" element={<AdminProductFormPage />} />
+            <Route path="settings" element={<AdminSettingsPage />} />
+          </Route>
+          <Route path="*" element={<Page><NotFoundPage /></Page>} />
         </Route>
-        <Route path="*" element={<Page><NotFoundPage /></Page>} />
-      </Route>
-    </Routes>
+      </Routes>
+    </>
   )
 }
 
@@ -62,8 +87,8 @@ function Page({ children }: { children: React.ReactNode }) {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-[60vh] items-center justify-center px-5">
-          <p className="text-[12px] text-navy-900/50">Loading…</p>
+        <main className="px-5">
+          <BrandLoader variant="section" />
         </main>
       }
     >

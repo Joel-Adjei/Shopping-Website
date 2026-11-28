@@ -22,8 +22,8 @@ export default function Toast() {
             <Check size={16} />
           </div>
           <div className="flex flex-1 flex-col gap-1">
-            <strong className="text-[11px] font-semibold text-navy-900">{toast.title}</strong>
-            <span className="text-[10px] leading-relaxed text-navy-900/60">{toast.message}</span>
+            <strong className="text-sm font-semibold text-navy-900">{toast.title}</strong>
+            <span className="text-xs leading-relaxed text-navy-900/75">{toast.message}</span>
           </div>
           <button
             className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-navy-900/50 transition-colors hover:bg-cream-200 hover:text-forest-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
