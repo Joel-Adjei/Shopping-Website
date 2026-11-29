@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { supabase } from '../lib/supabase'
 import { getDeliveryFee } from '../lib/config'
+import { useStoreSettingsStore } from './useStoreSettingsStore'
 import type { CartLine } from '../types'
 
 export type CheckoutDetails = {
@@ -87,6 +88,11 @@ export const useCheckoutStore = create<CheckoutState>()((set) => ({
           size: line.size,
           color: line.color,
           customization: line.customization,
+          product_url:
+            line.productUrl ||
+            (typeof window !== 'undefined'
+              ? `${window.location.origin}/product/${line.product.slug}`
+              : `/product/${line.product.slug}`),
         })),
       },
     })
@@ -104,9 +110,12 @@ export const useCheckoutStore = create<CheckoutState>()((set) => ({
     set({ submitting: false })
     const serverTotal = Number(data?.total)
     const subtotal = lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0)
+    const { standard_delivery_fee, free_delivery_threshold } = useStoreSettingsStore.getState().settings
     return {
       orderNumber: String(data?.order_number ?? ''),
-      total: Number.isFinite(serverTotal) ? serverTotal : subtotal + getDeliveryFee(subtotal),
+      total: Number.isFinite(serverTotal)
+        ? serverTotal
+        : subtotal + getDeliveryFee(subtotal, standard_delivery_fee, free_delivery_threshold),
     }
   },
 }))

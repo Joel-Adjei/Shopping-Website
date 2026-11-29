@@ -11,7 +11,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { studioImages } from "../assets/asset";
 import Reveal from "../components/Reveal";
-import { FREE_DELIVERY_THRESHOLD, STANDARD_DELIVERY_FEE } from "../lib/config";
 import {
   accentText,
   btnGold,
@@ -139,25 +138,7 @@ const ATELIER_PILLARS = [
   {
     num: "04",
     title: "Ghana-wide",
-    detail: `Tracked dispatch from Accra — free above ${money(FREE_DELIVERY_THRESHOLD).replace(".00", "")}.`,
-  },
-];
-
-const ORDER_STEPS = [
-  {
-    num: "01",
-    title: "Share your brief",
-    text: "Pick a piece from the collection or message us a reference, measurement note, name, or crest.",
-  },
-  {
-    num: "02",
-    title: "Approve & check out",
-    text: "We confirm the material, placement, and total. Pay smoothly on delivery or via Mobile Money.",
-  },
-  {
-    num: "03",
-    title: "Delivered to your door",
-    text: `Nationwide delivery across Ghana. Complimentary on orders from ${money(FREE_DELIVERY_THRESHOLD).replace(".00", "")}, otherwise ${money(STANDARD_DELIVERY_FEE).replace(".00", "")}.`,
+    detail: "Tracked dispatch from Accra to your doorstep.",
   },
 ];
 
@@ -171,6 +152,29 @@ export default function AboutPage() {
   const phoneDisplay = settings.contact_phone || (whatsappDigits ? `+${whatsappDigits}` : "");
   const instagramHandle = socialHandle(settings.instagram_url);
   const tiktokHandle = socialHandle(settings.tiktok_url);
+
+  const deliveryStepText =
+    settings.standard_delivery_fee === 0 || settings.free_delivery_threshold === 0
+      ? "Nationwide delivery across Ghana — complimentary on every order."
+      : `Nationwide delivery across Ghana. Complimentary on orders from ${money(settings.free_delivery_threshold).replace(".00", "")}, otherwise ${money(settings.standard_delivery_fee).replace(".00", "")}.`;
+
+  const orderSteps = [
+    {
+      num: "01",
+      title: "Share your brief",
+      text: "Pick a piece from the collection or message us a reference, measurement note, name, or crest.",
+    },
+    {
+      num: "02",
+      title: "Approve & check out",
+      text: "We confirm the material, placement, and total. Pay smoothly on delivery or via Mobile Money.",
+    },
+    {
+      num: "03",
+      title: "Delivered to your door",
+      text: deliveryStepText,
+    },
+  ];
 
   const activeCraft =
     CRAFT_DISCIPLINES.find((item) => item.id === activeCraftId) ?? CRAFT_DISCIPLINES[0];
@@ -512,7 +516,7 @@ export default function AboutPage() {
               </p>
 
               <ol className="mt-8 divide-y divide-navy-900/10 border-t border-navy-900/10">
-                {ORDER_STEPS.map((step) => (
+                {orderSteps.map((step) => (
                   <li key={step.num} className="grid grid-cols-[auto_1fr] gap-5 py-6">
                     <span className="pt-0.5 font-serif text-lg font-bold tabular-nums text-gold-700">
                       {step.num}

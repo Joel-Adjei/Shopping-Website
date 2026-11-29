@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { getDeliveryFee, MAX_CUSTOMIZATION_LENGTH } from '../lib/config'
+import { useStoreSettingsStore } from './useStoreSettingsStore'
 import type { CartLine, Product } from '../types'
 
 export const normalizeCustomization = (value: string | null | undefined) => {
@@ -36,13 +37,19 @@ export const useCartStore = create<CartState>()((set) => ({
         ? normalizeCustomization(options.customization)
         : null
       const key = lineKey({ product, size, color, customization })
+      const productUrl =
+        typeof window !== 'undefined'
+          ? `${window.location.origin}/product/${product.slug}`
+          : `/product/${product.slug}`
       const exists = state.lines.some((line) => lineKey(line) === key)
       return {
         lines: exists
           ? state.lines.map((line) =>
-              lineKey(line) === key ? { ...line, quantity: line.quantity + quantity } : line,
+              lineKey(line) === key
+                ? { ...line, quantity: line.quantity + quantity, productUrl: line.productUrl ?? productUrl }
+                : line,
             )
-          : [...state.lines, { product, quantity, size, color, customization }],
+          : [...state.lines, { product, quantity, size, color, customization, productUrl }],
       }
     }),
 
@@ -66,4 +73,7 @@ export const selectCartCount = (state: CartState) =>
 export const selectSubtotal = (state: CartState) =>
   state.lines.reduce((total, line) => total + line.product.price * line.quantity, 0)
 
-export const selectDeliveryFee = (state: CartState) => getDeliveryFee(selectSubtotal(state))
+export const selectDeliveryFee = (state: CartState) => {
+  const { standard_delivery_fee, free_delivery_threshold } = useStoreSettingsStore.getState().settings
+  return getDeliveryFee(selectSubtotal(state), standard_delivery_fee, free_delivery_threshold)
+}

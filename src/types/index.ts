@@ -13,6 +13,8 @@ export type StoreSettings = {
   instagram_url: string | null
   tiktok_url: string | null
   contact_address: string | null
+  standard_delivery_fee: number
+  free_delivery_threshold: number
 }
 
 export type Product = {
@@ -44,6 +46,7 @@ export type CartLine = {
   size: string
   color: string
   customization: string | null
+  productUrl?: string
 }
 
 export type ProductReview = {
@@ -53,6 +56,7 @@ export type ProductReview = {
   rating: number
   body: string | null
   created_at: string
+  is_hidden?: boolean
 }
 
 export type NewProductReview = {

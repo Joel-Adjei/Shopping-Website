@@ -7,21 +7,23 @@ import {
   Package,
   PenLine,
   Plus,
+  Share2,
   ShieldCheck,
   Star,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import BrandLoader from "../components/BrandLoader";
 import ProductCard from "../components/ProductCard";
+import ShareModal from "../components/ShareModal";
 import { MAX_CUSTOMIZATION_LENGTH } from "../lib/config";
 import { isSupabaseConfigured } from "../lib/supabase";
 import { buildProductEnquiryWhatsAppUrl } from "../lib/whatsapp";
 import { normalizeCustomization, useCartStore } from "../stores/useCartStore";
 import { useCatalogStore } from "../stores/useCatalogStore";
-import { useReviewsStore } from "../stores/useReviewsStore";
+import { isReviewHidden, useReviewsStore } from "../stores/useReviewsStore";
 import { useStoreSettingsStore } from "../stores/useStoreSettingsStore";
 import { useUIStore } from "../stores/useUIStore";
 import type { Product, ProductReview } from "../types";
@@ -113,7 +115,12 @@ function ProductDetails({ product }: { product: Product }) {
   const openCart = useUIStore((state) => state.openCart);
   const showToast = useUIStore((state) => state.showToast);
   const settings = useStoreSettingsStore((state) => state.settings);
-  const reviews = useReviewsStore((state) => state.byProduct[product.id]) ?? EMPTY_REVIEWS;
+  const rawReviews = useReviewsStore((state) => state.byProduct[product.id]) ?? EMPTY_REVIEWS;
+  const hiddenIds = useReviewsStore((state) => state.hiddenIds);
+  const reviews = useMemo(
+    () => rawReviews.filter((r) => !isReviewHidden(r, hiddenIds)),
+    [rawReviews, hiddenIds],
+  );
   const reviewsLoading = useReviewsStore((state) => state.loading[product.id]) ?? false;
   const reviewsError = useReviewsStore((state) => state.error[product.id]) ?? "";
   const loadReviews = useReviewsStore((state) => state.load);
@@ -137,9 +144,11 @@ function ProductDetails({ product }: { product: Product }) {
   const [reviewBody, setReviewBody] = useState("");
   const [reviewSaving, setReviewSaving] = useState(false);
   const [reviewFormError, setReviewFormError] = useState("");
+  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     void loadReviews(product.id);
+    setShareOpen(false);
   }, [product.id, loadReviews]);
 
   const customizing = product.customization_enabled && customizationOpen;
@@ -150,15 +159,22 @@ function ProductDetails({ product }: { product: Product }) {
     ? reviews.reduce((total, review) => total + review.rating, 0) / reviewCount
     : 0;
 
+  const productUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/product/${product.slug}`
+      : `/product/${product.slug}`;
+
   const enquiryUrl = buildProductEnquiryWhatsAppUrl({
     productName: product.name,
     price: product.price,
-    productUrl: `${window.location.origin}/product/${product.slug}`,
+    productUrl,
     size,
     color,
     customization: customizationText,
     whatsappNumber: settings.whatsapp_number,
   });
+
+  const shareMessage = `${product.name} (${money(product.price)}) — Stylish Steps Collection`;
 
   const soldOut = product.stock_quantity <= 0;
   const maxQuantity = Math.max(1, Math.min(product.stock_quantity, 10));
@@ -486,24 +502,49 @@ function ProductDetails({ product }: { product: Product }) {
             </button>
           </div>
 
-          {enquiryUrl && (
-            <div className="mt-3">
-              <a
-                href={enquiryUrl}
-                target="_blank"
-                rel="noreferrer"
-                className={`${btnSecondary} w-full justify-between px-5 py-3.5`}
+          <div className="mt-3 flex flex-col gap-2.5">
+            <div className="flex flex-wrap items-stretch gap-2.5">
+              {enquiryUrl && (
+                <a
+                  href={enquiryUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`${btnSecondary} flex-1 justify-between px-5 py-3.5`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <MessageCircle size={16} /> Chat with the vendor
+                  </span>
+                  <ArrowRight size={14} className="-rotate-45" />
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => setShareOpen(true)}
+                aria-haspopup="dialog"
+                aria-expanded={shareOpen}
+                className={`${btnSecondary} ${enquiryUrl ? "px-5 py-3.5" : "w-full justify-between px-5 py-3.5"}`}
               >
-                <span className="flex items-center gap-2.5">
-                  <MessageCircle size={16} /> Chat with the vendor
+                <span className="inline-flex items-center gap-2">
+                  <Share2 size={15} /> Share
                 </span>
-                <ArrowRight size={14} className="-rotate-45" />
-              </a>
-              <p className="mt-2 text-center text-xs text-navy-900/55">
+                {!enquiryUrl && <ArrowRight size={14} />}
+              </button>
+            </div>
+
+            {enquiryUrl && (
+              <p className="text-center text-xs text-navy-900/55">
                 Ask about sizing, colour or delivery on WhatsApp.
               </p>
-            </div>
-          )}
+            )}
+
+            <ShareModal
+              open={shareOpen}
+              onClose={() => setShareOpen(false)}
+              title={product.name}
+              shareText={shareMessage}
+              url={productUrl}
+            />
+          </div>
 
           {!soldOut && product.stock_quantity <= 5 && (
             <p className="mt-3.5 text-xs text-gold-700">Only {product.stock_quantity} left.</p>

@@ -18,6 +18,7 @@ const CheckoutPage = lazy(() => import('./pages/CheckoutPage'))
 const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'))
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'))
 const AdminProductsPage = lazy(() => import('./pages/admin/AdminProductsPage'))
+const AdminProductDetailPage = lazy(() => import('./pages/admin/AdminProductDetailPage'))
 const AdminProductFormPage = lazy(() => import('./pages/admin/AdminProductFormPage'))
 const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
@@ -72,6 +73,7 @@ function App() {
             <Route index element={<AdminDashboardPage />} />
             <Route path="products" element={<AdminProductsPage />} />
             <Route path="products/new" element={<AdminProductFormPage />} />
+            <Route path="products/:id" element={<AdminProductDetailPage />} />
             <Route path="products/:id/edit" element={<AdminProductFormPage />} />
             <Route path="settings" element={<AdminSettingsPage />} />
           </Route>

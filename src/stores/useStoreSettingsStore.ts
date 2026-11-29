@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { FREE_DELIVERY_THRESHOLD, STANDARD_DELIVERY_FEE } from '../lib/config'
 import { supabase } from '../lib/supabase'
 import type { StoreSettings } from '../types'
 
@@ -10,6 +11,8 @@ export const defaultStoreSettings: StoreSettings = {
   instagram_url: 'https://www.instagram.com/stylish_steps_collection',
   tiktok_url: 'https://www.tiktok.com/@stylishstepsfol',
   contact_address: 'Accra, Ghana',
+  standard_delivery_fee: STANDARD_DELIVERY_FEE,
+  free_delivery_threshold: FREE_DELIVERY_THRESHOLD,
 }
 
 export type StoreSettingsInput = {
@@ -22,6 +25,11 @@ export type StoreSettingsInput = {
   contact_address: string
 }
 
+export type DeliverySettingsInput = {
+  standard_delivery_fee: number
+  free_delivery_threshold: number
+}
+
 type StoreSettingsState = {
   settings: StoreSettings
   loaded: boolean
@@ -30,9 +38,15 @@ type StoreSettingsState = {
   load: () => Promise<void>
   // Resolves to an error message, or null on success.
   save: (input: StoreSettingsInput) => Promise<string | null>
+  saveDelivery: (input: DeliverySettingsInput) => Promise<string | null>
 }
 
 const blankToNull = (value: string) => (value.trim() ? value.trim() : null)
+
+const toNonNegativeNumber = (value: unknown, fallback: number) => {
+  const parsed = Number(value)
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback
+}
 
 const friendlyError = (error: { code?: string; message: string }): string => {
   if (error.code === '42P01') return 'The store settings table is missing. Apply supabase/migrations/001_initial_schema.sql.'
@@ -61,13 +75,26 @@ export const useStoreSettingsStore = create<StoreSettingsState>()((set, get) => 
     set({
       loading: false,
       loaded: true,
-      settings: data ? { ...defaultStoreSettings, ...data } : defaultStoreSettings,
+      settings: data
+        ? {
+            ...defaultStoreSettings,
+            ...data,
+            standard_delivery_fee: toNonNegativeNumber(
+              data.standard_delivery_fee,
+              defaultStoreSettings.standard_delivery_fee,
+            ),
+            free_delivery_threshold: toNonNegativeNumber(
+              data.free_delivery_threshold,
+              defaultStoreSettings.free_delivery_threshold,
+            ),
+          }
+        : defaultStoreSettings,
     })
   },
 
   save: async (input) => {
     if (!supabase) return 'Supabase is not configured.'
-    const payload: StoreSettings = {
+    const payload = {
       store_name: input.store_name.trim() || defaultStoreSettings.store_name,
       support_email: blankToNull(input.support_email),
       contact_phone: blankToNull(input.contact_phone),
@@ -79,7 +106,28 @@ export const useStoreSettingsStore = create<StoreSettingsState>()((set, get) => 
     const { data, error } = await supabase.from('store_settings').update(payload).eq('id', 1).select('id')
     if (error) return friendlyError(error)
     if (!data?.length) return 'Nothing was saved. You may not have permission to edit store settings.'
-    set({ settings: payload, loaded: true, error: '' })
+    set((state) => ({
+      settings: { ...state.settings, ...payload },
+      loaded: true,
+      error: '',
+    }))
+    return null
+  },
+
+  saveDelivery: async (input) => {
+    if (!supabase) return 'Supabase is not configured.'
+    const payload = {
+      standard_delivery_fee: Number(input.standard_delivery_fee.toFixed(2)),
+      free_delivery_threshold: Number(input.free_delivery_threshold.toFixed(2)),
+    }
+    const { data, error } = await supabase.from('store_settings').update(payload).eq('id', 1).select('id')
+    if (error) return friendlyError(error)
+    if (!data?.length) return 'Nothing was saved. You may not have permission to edit delivery settings.'
+    set((state) => ({
+      settings: { ...state.settings, ...payload },
+      loaded: true,
+      error: '',
+    }))
     return null
   },
 }))

@@ -32,9 +32,11 @@ export const buildOrderWhatsAppUrl = (input: OrderWhatsAppInput): string | null 
   const number = normalizeWhatsAppNumber(input.whatsappNumber) || normalizeWhatsAppNumber(WHATSAPP_ADMIN_NUMBER)
   if (!number || !input.lines.length) return null
 
+  const origin = typeof window !== 'undefined' ? window.location.origin : ''
   const items = input.lines.map((line) => {
     const personalisation = line.customization ? `, personalised “${line.customization}”` : ''
-    return `• ${line.product.name} (${line.color} / ${line.size}${personalisation}) × ${line.quantity} — ${money(line.product.price * line.quantity)}`
+    const url = line.productUrl || (origin ? `${origin}/product/${line.product.slug}` : `/product/${line.product.slug}`)
+    return `• ${line.product.name} (${line.color} / ${line.size}${personalisation}) × ${line.quantity} — ${money(line.product.price * line.quantity)}\n  Link: ${url}`
   })
 
   const message = [

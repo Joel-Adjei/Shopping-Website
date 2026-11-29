@@ -1,4 +1,4 @@
-import { Plus, Save, Settings2, Tags } from "lucide-react";
+import { Plus, Save, Settings2, Tags, Truck } from "lucide-react";
 import { useEffect, useState } from "react";
 import BrandLoader from "../../components/BrandLoader";
 import {
@@ -9,6 +9,7 @@ import {
 import { useStoreSettingsStore, type StoreSettingsInput } from "../../stores/useStoreSettingsStore";
 import { useUIStore } from "../../stores/useUIStore";
 import type { StoreSettings } from "../../types";
+import { money } from "../../util/export";
 import {
   accentText,
   btnPrimary,
@@ -61,6 +62,7 @@ function AdminSettingsPage() {
   const settingsError = useStoreSettingsStore((state) => state.error);
   const loadSettings = useStoreSettingsStore((state) => state.load);
   const saveSettings = useStoreSettingsStore((state) => state.save);
+  const saveDelivery = useStoreSettingsStore((state) => state.saveDelivery);
 
   const categories = useAdminProductsStore((state) => state.categories);
   const loading = useAdminProductsStore((state) => state.loading);
@@ -69,9 +71,15 @@ function AdminSettingsPage() {
   const showToast = useUIStore((state) => state.showToast);
 
   const [contact, setContact] = useState<StoreSettingsInput>(() => toInput(settings));
+  const [delivery, setDelivery] = useState(() => ({
+    standard_delivery_fee: String(settings.standard_delivery_fee),
+    free_delivery_threshold: String(settings.free_delivery_threshold),
+  }));
   const [hydrated, setHydrated] = useState(settingsLoaded);
   const [savingContact, setSavingContact] = useState(false);
   const [contactError, setContactError] = useState("");
+  const [savingDelivery, setSavingDelivery] = useState(false);
+  const [deliveryError, setDeliveryError] = useState("");
 
   const [categoryForm, setCategoryForm] = useState<CategoryForm>(emptyCategory);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -88,6 +96,10 @@ function AdminSettingsPage() {
   useEffect(() => {
     if (!settingsLoaded || hydrated) return;
     setContact(toInput(settings));
+    setDelivery({
+      standard_delivery_fee: String(settings.standard_delivery_fee),
+      free_delivery_threshold: String(settings.free_delivery_threshold),
+    });
     setHydrated(true);
   }, [settingsLoaded, hydrated, settings]);
 
@@ -119,6 +131,37 @@ function AdminSettingsPage() {
     if (failure) return setContactError(failure);
     showToast("Settings updated", "Contact details are live across the store.");
   }
+
+  async function submitDelivery(e: React.FormEvent) {
+    e.preventDefault();
+    setDeliveryError("");
+
+    const standardFee = Number(delivery.standard_delivery_fee);
+    const freeThreshold = Number(delivery.free_delivery_threshold);
+    if (delivery.standard_delivery_fee.trim() === "" || !Number.isFinite(standardFee) || standardFee < 0)
+      return setDeliveryError("Enter a delivery fee of 0 or more.");
+    if (delivery.free_delivery_threshold.trim() === "" || !Number.isFinite(freeThreshold) || freeThreshold < 0)
+      return setDeliveryError("Enter a complimentary delivery threshold of 0 or more.");
+
+    setSavingDelivery(true);
+    const failure = await saveDelivery({
+      standard_delivery_fee: standardFee,
+      free_delivery_threshold: freeThreshold,
+    });
+    setSavingDelivery(false);
+    if (failure) return setDeliveryError(failure);
+    showToast("Delivery fee updated", "Your updated delivery pricing is now live across checkout.");
+  }
+
+  const parsedFee = Number(delivery.standard_delivery_fee);
+  const parsedThreshold = Number(delivery.free_delivery_threshold);
+  const validPreview =
+    delivery.standard_delivery_fee.trim() !== "" &&
+    delivery.free_delivery_threshold.trim() !== "" &&
+    Number.isFinite(parsedFee) &&
+    Number.isFinite(parsedThreshold) &&
+    parsedFee >= 0 &&
+    parsedThreshold >= 0;
 
   function startEdit(category: AdminCategory) {
     setEditingId(category.id);
@@ -285,6 +328,86 @@ function AdminSettingsPage() {
 
         <button className={`${btnPrimary} mt-5 w-full justify-between sm:w-auto sm:justify-center`} disabled={savingContact}>
           {savingContact ? "Saving…" : "Save contact details"} <Save size={15} />
+        </button>
+      </form>
+
+      <form className={`${panel} mt-6 p-5 sm:p-6`} onSubmit={submitDelivery}>
+        <div className="flex items-start gap-3 border-b border-navy-900/10 pb-4">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-navy-900 to-forest-700 text-cream-50">
+            <Truck size={16} />
+          </span>
+          <div>
+            <h2 className="font-serif text-[23px] font-bold text-navy-900">Delivery fee</h2>
+            <p className="mt-1 text-xs leading-relaxed text-navy-900/65">
+              Set the standard delivery charge and the subtotal needed for complimentary delivery.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <label className={fieldLabel}>
+            Standard delivery fee (GHS)
+            <input
+              className={fieldInput}
+              type="number"
+              min="0"
+              step="0.01"
+              required
+              value={delivery.standard_delivery_fee}
+              onChange={(e) =>
+                setDelivery((current) => ({ ...current, standard_delivery_fee: e.target.value }))
+              }
+              placeholder="25"
+            />
+            <span className="normal-case tracking-normal text-xs font-normal text-navy-900/55">
+              Set to 0 to make delivery free on all orders.
+            </span>
+          </label>
+          <label className={fieldLabel}>
+            Complimentary delivery from (GHS)
+            <input
+              className={fieldInput}
+              type="number"
+              min="0"
+              step="0.01"
+              required
+              value={delivery.free_delivery_threshold}
+              onChange={(e) =>
+                setDelivery((current) => ({ ...current, free_delivery_threshold: e.target.value }))
+              }
+              placeholder="1000"
+            />
+            <span className="normal-case tracking-normal text-xs font-normal text-navy-900/55">
+              Orders at or above this subtotal ship free.
+            </span>
+          </label>
+        </div>
+
+        {validPreview && (
+          <div className="mt-4 rounded-sm border border-navy-900/10 bg-cream-100/70 px-3.5 py-2.5 text-xs text-navy-900/75">
+            {parsedFee === 0 || parsedThreshold === 0 ? (
+              <span>Complimentary delivery will apply to every order at checkout.</span>
+            ) : (
+              <span>
+                Orders under <strong className="font-semibold text-navy-900">{money(parsedThreshold)}</strong> pay{" "}
+                <strong className="font-semibold text-navy-900">{money(parsedFee)}</strong> · Orders from{" "}
+                <strong className="font-semibold text-navy-900">{money(parsedThreshold)}</strong> ship free.
+              </span>
+            )}
+          </div>
+        )}
+
+        {(deliveryError || settingsError) && (
+          <div
+            className="mt-4 rounded-sm border border-red-900/20 bg-red-900/5 p-3 text-xs leading-relaxed text-red-900/85"
+            role="alert"
+          >
+            {deliveryError || settingsError}
+          </div>
+        )}
+
+        <button className={`${btnPrimary} mt-5 w-full justify-between sm:w-auto sm:justify-center`} disabled={savingDelivery}>
+          {savingDelivery ? "Saving…" : "Save delivery fee"} <Save size={15} />
         </button>
       </form>
 

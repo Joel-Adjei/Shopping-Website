@@ -2,6 +2,7 @@ import { ArrowRight, ImagePlus, Plus, Star, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import BrandLoader from "../../components/BrandLoader";
+import { CustomMultiSelect, CustomSelect, type SelectOption } from "../../components/CustomSelect";
 import { useAdminProductsStore, type ProductInput } from "../../stores/useAdminProductsStore";
 import { useUIStore } from "../../stores/useUIStore";
 import type { AdminProduct } from "../../types";
@@ -24,7 +25,7 @@ type FormState = {
   price: string;
   compare_at_price: string;
   images: string[];
-  sizes: string;
+  sizes: string[];
   colors: string;
   tags: string[];
   stock_quantity: string;
@@ -42,7 +43,7 @@ const emptyForm: FormState = {
   price: "",
   compare_at_price: "",
   images: [],
-  sizes: "",
+  sizes: [],
   colors: "",
   tags: [],
   stock_quantity: "0",
@@ -71,7 +72,7 @@ const fromProduct = (p: AdminProduct): FormState => ({
   price: String(p.price),
   compare_at_price: p.compare_at_price === null ? "" : String(p.compare_at_price),
   images: p.images?.length ? p.images : p.image_url ? [p.image_url] : [],
-  sizes: p.sizes.join(", "),
+  sizes: p.sizes ?? [],
   colors: p.colors.join(", "),
   tags: p.tags ?? [],
   stock_quantity: String(p.stock_quantity),
@@ -86,6 +87,29 @@ const stepNumber =
   "bg-linear-to-r from-gold-600 to-gold-400 bg-clip-text text-[11px] font-semibold tracking-[0.1em] text-transparent";
 const MAX_IMAGES = 8;
 const MAX_TAGS = 12;
+
+const SIZE_OPTIONS: SelectOption[] = [
+  { value: "XS", label: "XS", group: "Apparel" },
+  { value: "S", label: "S", group: "Apparel" },
+  { value: "M", label: "M", group: "Apparel" },
+  { value: "L", label: "L", group: "Apparel" },
+  { value: "XL", label: "XL", group: "Apparel" },
+  { value: "XXL", label: "XXL", group: "Apparel" },
+  { value: "3XL", label: "3XL", group: "Apparel" },
+  { value: "37", label: "37", group: "Footwear" },
+  { value: "38", label: "38", group: "Footwear" },
+  { value: "39", label: "39", group: "Footwear" },
+  { value: "40", label: "40", group: "Footwear" },
+  { value: "41", label: "41", group: "Footwear" },
+  { value: "42", label: "42", group: "Footwear" },
+  { value: "43", label: "43", group: "Footwear" },
+  { value: "44", label: "44", group: "Footwear" },
+  { value: "45", label: "45", group: "Footwear" },
+  { value: "46", label: "46", group: "Footwear" },
+  { value: "One size", label: "One size", group: "General" },
+  { value: "Adjustable", label: "Adjustable", group: "General" },
+  { value: "Gift Box", label: "Gift Box", group: "General" },
+];
 
 const TAG_SUGGESTIONS = [
   "New in",
@@ -312,7 +336,7 @@ function AdminProductFormPage() {
       compare_at_price: compare,
       image_url: images[0] ?? null,
       images,
-      sizes: toList(form.sizes),
+      sizes: form.sizes,
       colors: toList(form.colors),
       tags: form.tags,
       stock_quantity: stock,
@@ -402,17 +426,17 @@ function AdminProductFormPage() {
                 placeholder="sculpted-blazer"
               />
             </label>
-            <label className={fieldLabel}>
-              Category
-              <select className={fieldInput} value={form.category_id} onChange={(e) => set("category_id", e.target.value)}>
-                <option value="">No category</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div className={fieldLabel}>
+              <span>Category</span>
+              <CustomSelect
+                value={form.category_id}
+                onChange={(categoryId) => set("category_id", categoryId)}
+                options={categories.map((c) => ({ value: c.id, label: c.name }))}
+                emptyOptionLabel="No category"
+                placeholder="Select category"
+                ariaLabel="Product category"
+              />
+            </div>
             <label className={`${fieldLabel} sm:col-span-2`}>
               <span>
                 Description <span className="normal-case tracking-normal text-navy-900/50">(optional)</span>
@@ -450,12 +474,23 @@ function AdminProductFormPage() {
               <input className={fieldInput} required type="number" min="0" step="1" value={form.stock_quantity} onChange={(e) => set("stock_quantity", e.target.value)} />
             </label>
             <div className="hidden sm:block" />
-            <label className={`${fieldLabel} sm:col-span-2`}>
+            <div className={`${fieldLabel} sm:col-span-2`}>
               <span>
-                Sizes <span className="normal-case tracking-normal text-navy-900/50">(comma separated; leave blank for one size)</span>
+                Sizes{" "}
+                <span className="normal-case tracking-normal text-navy-900/50">
+                  (select multiple; leave blank for one size)
+                </span>
               </span>
-              <input className={fieldInput} value={form.sizes} onChange={(e) => set("sizes", e.target.value)} placeholder="XS, S, M, L, XL" />
-            </label>
+              <CustomMultiSelect
+                value={form.sizes}
+                onChange={(sizes) => set("sizes", sizes)}
+                options={SIZE_OPTIONS}
+                placeholder="Select sizes…"
+                allowCustom
+                customPlaceholder="Search or type a custom size…"
+                ariaLabel="Product sizes"
+              />
+            </div>
             <label className={`${fieldLabel} sm:col-span-2`}>
               <span>
                 Colours <span className="normal-case tracking-normal text-navy-900/50">(comma separated)</span>

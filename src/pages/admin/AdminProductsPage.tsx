@@ -107,15 +107,20 @@ function AdminProductsPage() {
                 {visible.map((p) => (
                   <tr key={p.id} className="transition-colors hover:bg-cream-100/60">
                     <td className={tableCell}>
-                      <div className="flex items-center gap-3">
+                      <Link
+                        to={`/admin/products/${p.id}`}
+                        className="group flex items-center gap-3"
+                      >
                         <div className="grid h-14 w-11 shrink-0 place-items-center overflow-hidden rounded-sm bg-cream-300 text-navy-900/30">
                           {p.image_url && <img className="h-full w-full object-cover" src={p.image_url} alt="" />}
                         </div>
                         <div>
-                          <strong className="font-medium text-navy-900">{p.name}</strong>
+                          <strong className="font-medium text-navy-900 transition-colors group-hover:text-forest-700">
+                            {p.name}
+                          </strong>
                           <small className="mt-1 block text-xs text-navy-900/55">{p.sku || p.slug}</small>
                         </div>
-                      </div>
+                      </Link>
                     </td>
                     <td className={tableCell}>{(p.category_id && categoryName[p.category_id]) || "—"}</td>
                     <td className={tableCell}>{money(p.price)}</td>
@@ -143,6 +148,12 @@ function AdminProductsPage() {
                     </td>
                     <td className={tableCell}>
                       <div className="flex justify-end gap-4 text-xs">
+                        <Link
+                          className="border-b border-gold-500/50 pb-0.5 text-navy-800 transition-colors hover:border-forest-700 hover:text-forest-700"
+                          to={`/admin/products/${p.id}`}
+                        >
+                          View
+                        </Link>
                         <Link
                           className="border-b border-gold-500/50 pb-0.5 text-navy-800 transition-colors hover:border-forest-700 hover:text-forest-700"
                           to={`/admin/products/${p.id}/edit`}

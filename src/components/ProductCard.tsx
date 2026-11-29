@@ -1,7 +1,9 @@
-import { Heart, Plus } from 'lucide-react'
+import { Plus, Share2 } from 'lucide-react'
 import { motion } from 'framer-motion'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { studioImages } from '../assets/asset'
+import ShareModal from './ShareModal'
 import { money } from '../util/export'
 import { useCartStore } from '../stores/useCartStore'
 import { useUIStore } from '../stores/useUIStore'
@@ -10,9 +12,16 @@ import type { Product } from '../types'
 const FALLBACK_IMAGE = studioImages.tailoredDressBlazer
 
 export default function ProductCard({ product, index }: { product: Product; index: number }) {
+  const [shareOpen, setShareOpen] = useState(false)
   const addItem = useCartStore((state) => state.addItem)
   const openCart = useUIStore((state) => state.openCart)
   const showToast = useUIStore((state) => state.showToast)
+
+  const productUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}/product/${product.slug}`
+      : `/product/${product.slug}`
+  const shareMessage = `${product.name} (${money(product.price)}) — Stylish Steps Collection`
 
   const quickAdd = () => {
     addItem(product)
@@ -63,15 +72,16 @@ export default function ProductCard({ product, index }: { product: Product; inde
           <Plus size={15} /> Quick add
         </button>
         <motion.button
+          type="button"
           className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-cream-50/90 text-navy-800 backdrop-blur-sm transition-colors hover:text-gold-600"
-          aria-label={`Save ${product.name}`}
+          aria-label={`Share ${product.name}`}
+          aria-haspopup="dialog"
+          aria-expanded={shareOpen}
           whileTap={{ scale: 0.82 }}
           whileHover={{ scale: 1.08 }}
-          onClick={() =>
-            showToast('A little love', 'Wishlist functionality can be connected in the next iteration.')
-          }
+          onClick={() => setShareOpen(true)}
         >
-          <Heart size={16} />
+          <Share2 size={15} />
         </motion.button>
       </div>
       <div className="flex flex-col gap-2 pt-3.5 sm:flex-row sm:justify-between sm:gap-2.5">
@@ -95,6 +105,13 @@ export default function ProductCard({ product, index }: { product: Product; inde
       <div className="mt-2.5 text-[11px] uppercase tracking-[0.14em] text-navy-900/45 sm:mt-3.5">
         AT. {String(index + 1).padStart(2, '0')}
       </div>
+      <ShareModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        title={product.name}
+        shareText={shareMessage}
+        url={productUrl}
+      />
     </motion.article>
   )
 }

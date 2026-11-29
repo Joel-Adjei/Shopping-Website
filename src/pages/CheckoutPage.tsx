@@ -1,10 +1,11 @@
 import { ArrowRight, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useCartStore, lineKey, selectCartCount, selectDeliveryFee, selectSubtotal } from "../stores/useCartStore";
+import { useCartStore, lineKey, selectCartCount, selectSubtotal } from "../stores/useCartStore";
 import type { CheckoutDetails } from "../stores/useCheckoutStore";
 import { useUIStore } from "../stores/useUIStore";
 import { useStoreSettingsStore } from "../stores/useStoreSettingsStore";
+import { getDeliveryFee } from "../lib/config";
 import { money } from "../util/export";
 import { buildOrderWhatsAppUrl } from "../lib/whatsapp";
 import { accentText, btnPrimary, cardTitle, eyebrow, fieldInput, fieldLabel, focusRing, panel } from "../lib/ui";
@@ -18,9 +19,11 @@ function CheckoutPage() {
   const cart = useCartStore((state) => state.lines);
   const cartCount = useCartStore(selectCartCount);
   const subtotal = useCartStore(selectSubtotal);
-  const deliveryFee = useCartStore(selectDeliveryFee);
   const showToast = useUIStore((state) => state.showToast);
   const whatsappNumber = useStoreSettingsStore((state) => state.settings.whatsapp_number);
+  const standardDeliveryFee = useStoreSettingsStore((state) => state.settings.standard_delivery_fee);
+  const freeDeliveryThreshold = useStoreSettingsStore((state) => state.settings.free_delivery_threshold);
+  const deliveryFee = getDeliveryFee(subtotal, standardDeliveryFee, freeDeliveryThreshold);
 
   const [form, setForm] = useState<CheckoutDetails>({
     name: "",

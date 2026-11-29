@@ -57,7 +57,7 @@ export default function AppLayout() {
         <div aria-hidden="true" className="ssc-night-sky pointer-events-none absolute inset-0 -z-10" />
       )}
       <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-[radial-gradient(ellipse_at_top_left,rgba(188,153,69,0.16),transparent_58%),radial-gradient(ellipse_at_top_right,rgba(42,79,62,0.10),transparent_55%)]" />
-      <Header />
+      {!isAdmin && <Header />}
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={routeKey}
@@ -69,8 +69,8 @@ export default function AppLayout() {
           {outlet}
         </motion.div>
       </AnimatePresence>
-      <Footer />
-      <CartDrawer />
+      {!isAdmin && <Footer />}
+      {!isAdmin && <CartDrawer />}
       <Toast />
     </div>
   )

@@ -8,5 +8,13 @@ export const MAX_CUSTOMIZATION_LENGTH = 40
 // this number so the shopper can send the order details to the store.
 export const WHATSAPP_ADMIN_NUMBER = (import.meta.env.VITE_WHATSAPP_ADMIN_NUMBER ?? '').replace(/\D/g, '')
 
-export const getDeliveryFee = (subtotal: number) =>
-  subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : STANDARD_DELIVERY_FEE
+export const getDeliveryFee = (
+  subtotal: number,
+  standardFee = STANDARD_DELIVERY_FEE,
+  freeThreshold = FREE_DELIVERY_THRESHOLD,
+) => {
+  const safeFee = Number.isFinite(standardFee) && standardFee >= 0 ? standardFee : STANDARD_DELIVERY_FEE
+  const safeThreshold =
+    Number.isFinite(freeThreshold) && freeThreshold >= 0 ? freeThreshold : FREE_DELIVERY_THRESHOLD
+  return subtotal >= safeThreshold ? 0 : safeFee
+}
