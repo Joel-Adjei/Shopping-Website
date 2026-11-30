@@ -78,9 +78,8 @@ Deno.serve(async (req) => {
       })
     }
 
-    const { data: settings } = await client.from('store_settings').select('free_delivery_threshold,standard_delivery_fee').eq('id', 1).maybeSingle()
-    const deliveryFee = subtotal >= Number(settings?.free_delivery_threshold ?? 1000) ? 0 : Number(settings?.standard_delivery_fee ?? 25)
-    const total = subtotal + deliveryFee
+    const deliveryFee = 0
+    const total = subtotal
     const orderNumber = `AT-${new Date().getUTCFullYear()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
 
     const authHeader = req.headers.get('Authorization')

@@ -8,7 +8,6 @@ type OrderWhatsAppInput = {
   details: CheckoutDetails
   lines: CartLine[]
   subtotal: number
-  deliveryFee: number
   total: number
   whatsappNumber?: string | null
 }
@@ -55,7 +54,7 @@ export const buildOrderWhatsAppUrl = (input: OrderWhatsAppInput): string | null 
     ...items,
     '',
     `Subtotal: ${money(input.subtotal)}`,
-    `Delivery: ${input.deliveryFee === 0 ? 'Complimentary' : money(input.deliveryFee)}`,
+    'Delivery: To be discussed with customer',
     `Total: ${money(input.total)}`,
   ]
     .filter((line) => line !== null)

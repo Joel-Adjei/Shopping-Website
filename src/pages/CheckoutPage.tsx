@@ -5,7 +5,6 @@ import { useCartStore, lineKey, selectCartCount, selectSubtotal } from "../store
 import type { CheckoutDetails } from "../stores/useCheckoutStore";
 import { useUIStore } from "../stores/useUIStore";
 import { useStoreSettingsStore } from "../stores/useStoreSettingsStore";
-import { getDeliveryFee } from "../lib/config";
 import { money } from "../util/export";
 import { buildOrderWhatsAppUrl } from "../lib/whatsapp";
 import { accentText, btnPrimary, cardTitle, eyebrow, fieldInput, fieldLabel, focusRing, panel } from "../lib/ui";
@@ -21,9 +20,6 @@ function CheckoutPage() {
   const subtotal = useCartStore(selectSubtotal);
   const showToast = useUIStore((state) => state.showToast);
   const whatsappNumber = useStoreSettingsStore((state) => state.settings.whatsapp_number);
-  const standardDeliveryFee = useStoreSettingsStore((state) => state.settings.standard_delivery_fee);
-  const freeDeliveryThreshold = useStoreSettingsStore((state) => state.settings.free_delivery_threshold);
-  const deliveryFee = getDeliveryFee(subtotal, standardDeliveryFee, freeDeliveryThreshold);
 
   const [form, setForm] = useState<CheckoutDetails>({
     name: "",
@@ -35,7 +31,7 @@ function CheckoutPage() {
     payment: "cash_on_delivery",
   });
   const [error, setError] = useState("");
-  const total = subtotal + deliveryFee;
+  const total = subtotal;
 
   // Orders are handed to the studio as a ready-written WhatsApp message.
   function sendOrderByWhatsApp(e: React.FormEvent) {
@@ -45,7 +41,6 @@ function CheckoutPage() {
       details: form,
       lines: cart,
       subtotal,
-      deliveryFee,
       total,
       whatsappNumber,
     });
@@ -304,16 +299,17 @@ function CheckoutPage() {
                 <span>Subtotal</span>
                 <span>{money(subtotal)}</span>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-4">
                 <span>Delivery</span>
-                <span>
-                  {deliveryFee === 0 ? "Complimentary" : money(deliveryFee)}
-                </span>
+                <span className="text-right text-gold-300">Discussed after order</span>
               </div>
               <div className="mt-0.5 flex justify-between border-t border-white/15 pt-4 text-[15px] font-semibold text-cream-50">
                 <strong>Total</strong>
                 <strong>{money(total)}</strong>
               </div>
+              <p className="text-[11px] leading-relaxed text-cream-200/60">
+                Delivery arrangements and fee will be discussed directly with you once your order is received.
+              </p>
             </div>
             <div className="mt-5 flex gap-2.5 rounded-sm border border-gold-400/20 bg-white/5 p-3.5 text-gold-300">
               <Sparkles size={16} className="shrink-0" />

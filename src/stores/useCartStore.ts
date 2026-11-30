@@ -1,6 +1,5 @@
 import { create } from 'zustand'
-import { getDeliveryFee, MAX_CUSTOMIZATION_LENGTH } from '../lib/config'
-import { useStoreSettingsStore } from './useStoreSettingsStore'
+import { MAX_CUSTOMIZATION_LENGTH } from '../lib/config'
 import type { CartLine, Product } from '../types'
 
 export const normalizeCustomization = (value: string | null | undefined) => {
@@ -72,8 +71,3 @@ export const selectCartCount = (state: CartState) =>
 
 export const selectSubtotal = (state: CartState) =>
   state.lines.reduce((total, line) => total + line.product.price * line.quantity, 0)
-
-export const selectDeliveryFee = (state: CartState) => {
-  const { standard_delivery_fee, free_delivery_threshold } = useStoreSettingsStore.getState().settings
-  return getDeliveryFee(selectSubtotal(state), standard_delivery_fee, free_delivery_threshold)
-}

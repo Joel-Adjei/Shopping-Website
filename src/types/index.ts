@@ -13,8 +13,6 @@ export type StoreSettings = {
   instagram_url: string | null
   tiktok_url: string | null
   contact_address: string | null
-  standard_delivery_fee: number
-  free_delivery_threshold: number
 }
 
 export type Product = {

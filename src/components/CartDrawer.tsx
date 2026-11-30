@@ -2,7 +2,6 @@ import { ArrowRight, Minus, Plus, ShieldCheck, ShoppingBag, X } from 'lucide-rea
 import { AnimatePresence, motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { lineKey, selectCartCount, selectSubtotal, useCartStore } from '../stores/useCartStore'
-import { useStoreSettingsStore } from '../stores/useStoreSettingsStore'
 import { useUIStore } from '../stores/useUIStore'
 import { btnPrimary, eyebrow } from '../lib/ui'
 import { money } from '../util/export'
@@ -17,9 +16,6 @@ export default function CartDrawer() {
   const subtotal = useCartStore(selectSubtotal)
   const changeQuantity = useCartStore((state) => state.changeQuantity)
   const removeItem = useCartStore((state) => state.removeItem)
-  const standardDeliveryFee = useStoreSettingsStore((state) => state.settings.standard_delivery_fee)
-  const freeDeliveryThreshold = useStoreSettingsStore((state) => state.settings.free_delivery_threshold)
-  const alwaysFreeDelivery = standardDeliveryFee === 0 || freeDeliveryThreshold === 0
 
   return (
     <AnimatePresence>
@@ -81,26 +77,6 @@ export default function CartDrawer() {
           </div>
         ) : (
           <>
-            <div className="flex flex-col gap-2.5 border-b border-navy-900/10 py-5 text-xs text-navy-900/75">
-              <span>
-                {alwaysFreeDelivery
-                  ? 'Complimentary delivery on every order'
-                  : `Complimentary delivery over ${money(freeDeliveryThreshold).replace('.00', '')}`}
-              </span>
-              <div className="h-1 overflow-hidden rounded-full bg-navy-900/10">
-                <span
-                  className="block h-full rounded-full bg-linear-to-r from-forest-700 via-forest-500 to-gold-500 transition-[width] duration-200"
-                  style={{
-                    width: `${alwaysFreeDelivery ? 100 : Math.min(100, (subtotal / freeDeliveryThreshold) * 100)}%`,
-                  }}
-                />
-              </div>
-              <small className="text-xs text-navy-900/60">
-                {alwaysFreeDelivery || subtotal >= freeDeliveryThreshold
-                  ? 'Your delivery is on us.'
-                  : `${money(freeDeliveryThreshold - subtotal)} away from complimentary delivery · standard fee ${money(standardDeliveryFee)}`}
-              </small>
-            </div>
 
             <div className="flex-1 overflow-y-auto">
               {lines.map((line) => {
@@ -151,7 +127,7 @@ export default function CartDrawer() {
                 <strong className="font-semibold">{money(subtotal)}</strong>
               </div>
               <small className="mb-4 mt-2.5 block text-xs leading-relaxed text-navy-900/65">
-                Delivery and any applicable fees are calculated at checkout.
+                Delivery details and fee will be discussed directly with you after placing your order.
               </small>
               <button
                 className={`${btnPrimary} w-full justify-between`}

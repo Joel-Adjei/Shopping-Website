@@ -24,7 +24,6 @@ import {
 } from "../lib/ui";
 import { normalizeWhatsAppNumber } from "../lib/whatsapp";
 import { useStoreSettingsStore } from "../stores/useStoreSettingsStore";
-import { money } from "../util/export";
 
 const EASE = [0.22, 0.61, 0.36, 1] as const;
 
@@ -153,11 +152,6 @@ export default function AboutPage() {
   const instagramHandle = socialHandle(settings.instagram_url);
   const tiktokHandle = socialHandle(settings.tiktok_url);
 
-  const deliveryStepText =
-    settings.standard_delivery_fee === 0 || settings.free_delivery_threshold === 0
-      ? "Nationwide delivery across Ghana — complimentary on every order."
-      : `Nationwide delivery across Ghana. Complimentary on orders from ${money(settings.free_delivery_threshold).replace(".00", "")}, otherwise ${money(settings.standard_delivery_fee).replace(".00", "")}.`;
-
   const orderSteps = [
     {
       num: "01",
@@ -172,7 +166,7 @@ export default function AboutPage() {
     {
       num: "03",
       title: "Delivered to your door",
-      text: deliveryStepText,
+      text: "Nationwide delivery across Ghana — delivery arrangements and fee are discussed directly with you after your order is placed.",
     },
   ];
 
