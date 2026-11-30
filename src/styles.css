@@ -234,3 +234,13 @@ html.ssc-night {
   background-color: #061322;
   scrollbar-color: #29518a #061322;
 }
+
+/* Hide Botpress Webchat v5 launcher and panel on Admin routes or when drawers are open. */
+html.ssc-hide-botpress .bpChatContainer,
+html.ssc-hide-botpress .bpFabWrapper,
+html.ssc-hide-botpress .bpWebchat,
+html.ssc-hide-botpress .bpMessagePreview {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

@@ -5,6 +5,7 @@ import { useCatalogStore } from '../stores/useCatalogStore'
 import { useStoreSettingsStore } from '../stores/useStoreSettingsStore'
 import { useThemeStore } from '../stores/useThemeStore'
 import { useUIStore } from '../stores/useUIStore'
+import BotpressChat from './BotpressChat'
 import CartDrawer from './CartDrawer'
 import Footer from './Footer'
 import Header from './Header'
@@ -71,6 +72,7 @@ export default function AppLayout() {
       </AnimatePresence>
       {!isAdmin && <Footer />}
       {!isAdmin && <CartDrawer />}
+      <BotpressChat isAdmin={isAdmin} />
       <Toast />
     </div>
   )
