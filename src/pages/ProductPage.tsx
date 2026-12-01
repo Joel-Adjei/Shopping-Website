@@ -22,7 +22,7 @@ import { MAX_CUSTOMIZATION_LENGTH } from "../lib/config";
 import { applyProductDocumentMeta, resetDefaultDocumentMeta } from "../lib/seo";
 import { isSupabaseConfigured } from "../lib/supabase";
 import { buildProductEnquiryWhatsAppUrl } from "../lib/whatsapp";
-import { normalizeCustomization, useCartStore } from "../stores/useCartStore";
+import { lineKey, normalizeCustomization, useCartStore } from "../stores/useCartStore";
 import { useCatalogStore } from "../stores/useCatalogStore";
 import { isReviewHidden, useReviewsStore } from "../stores/useReviewsStore";
 import { useStoreSettingsStore } from "../stores/useStoreSettingsStore";
@@ -112,7 +112,9 @@ function ProductDetails({ product }: { product: Product }) {
   const navigate = useNavigate();
   const products = useCatalogStore((state) => state.products);
   const categoryNames = useCatalogStore((state) => state.categoryNames);
+  const lines = useCartStore((state) => state.lines);
   const addItem = useCartStore((state) => state.addItem);
+  const changeQuantity = useCartStore((state) => state.changeQuantity);
   const openCart = useUIStore((state) => state.openCart);
   const showToast = useUIStore((state) => state.showToast);
   const settings = useStoreSettingsStore((state) => state.settings);
@@ -186,6 +188,14 @@ function ProductDetails({ product }: { product: Product }) {
 
   const soldOut = product.stock_quantity <= 0;
   const maxQuantity = Math.max(1, Math.min(product.stock_quantity, 10));
+  const activeCartKey = lineKey({
+    product,
+    size,
+    color,
+    customization: product.customization_enabled ? customizationText : null,
+  });
+  const activeCartLine = lines.find((line) => lineKey(line) === activeCartKey);
+  const inCart = Boolean(activeCartLine && activeCartLine.quantity > 0);
   const category = product.category_id
     ? (categoryNames[product.category_id] ?? "")
     : "";
@@ -260,7 +270,7 @@ function ProductDetails({ product }: { product: Product }) {
             </AnimatePresence>
             {product.compare_at_price && (
               <span className="absolute left-4 top-4 z-10 bg-cream-50/90 px-2.5 py-1.5 text-[11px] uppercase tracking-[0.12em] text-navy-900 backdrop-blur-sm">
-                The edit
+                Special Offer
               </span>
             )}
             {images.length > 1 && (
@@ -482,32 +492,65 @@ function ProductDetails({ product }: { product: Product }) {
           )}
 
           <div className="mt-8 flex items-stretch gap-3">
-            <div className="inline-flex items-center gap-4 rounded-full border border-navy-900/15 bg-cream-50/40 px-2.5 py-1">
-              <button
-                className="grid place-items-center p-0.5 text-navy-800 transition-colors hover:text-forest-700 disabled:cursor-not-allowed disabled:opacity-35"
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                disabled={quantity <= 1 || soldOut}
-                aria-label="Decrease quantity"
-              >
-                <Minus size={13} />
-              </button>
-              <span className="text-xs font-medium text-navy-900">{quantity}</span>
-              <button
-                className="grid place-items-center p-0.5 text-navy-800 transition-colors hover:text-forest-700 disabled:cursor-not-allowed disabled:opacity-35"
-                onClick={() => setQuantity((q) => Math.min(maxQuantity, q + 1))}
-                disabled={quantity >= maxQuantity || soldOut}
-                aria-label="Increase quantity"
-              >
-                <Plus size={14} />
-              </button>
-            </div>
-            <button
-              className={`${btnPrimary} flex-1 justify-between`}
-              onClick={addToBag}
-              disabled={soldOut}
-            >
-              {soldOut ? "Sold out" : "Add to bag"} <ArrowRight size={16} />
-            </button>
+            {inCart && activeCartLine ? (
+              <div className="inline-flex h-12 min-w-[160px] items-center justify-between gap-5 rounded-full border border-navy-900/15 bg-cream-50/40 px-4">
+                <button
+                  type="button"
+                  className="grid place-items-center p-1 text-navy-800 transition-colors hover:text-forest-700"
+                  onClick={() => {
+                    if (activeCartLine.quantity <= 1) setQuantity(1);
+                    changeQuantity(activeCartKey, -1);
+                  }}
+                  aria-label="Decrease quantity in bag"
+                >
+                  <Minus size={14} />
+                </button>
+                <span className="text-sm font-medium tabular-nums text-navy-900" aria-live="polite">
+                  {activeCartLine.quantity}
+                </span>
+                <button
+                  type="button"
+                  className="grid place-items-center p-1 text-navy-800 transition-colors hover:text-forest-700 disabled:cursor-not-allowed disabled:opacity-35"
+                  onClick={() => changeQuantity(activeCartKey, 1)}
+                  disabled={activeCartLine.quantity >= product.stock_quantity}
+                  aria-label="Increase quantity in bag"
+                >
+                  <Plus size={14} />
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="inline-flex items-center gap-4 rounded-full border border-navy-900/15 bg-cream-50/40 px-2.5 py-1">
+                  <button
+                    type="button"
+                    className="grid place-items-center p-0.5 text-navy-800 transition-colors hover:text-forest-700 disabled:cursor-not-allowed disabled:opacity-35"
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    disabled={quantity <= 1 || soldOut}
+                    aria-label="Decrease quantity"
+                  >
+                    <Minus size={13} />
+                  </button>
+                  <span className="text-xs font-medium text-navy-900">{quantity}</span>
+                  <button
+                    type="button"
+                    className="grid place-items-center p-0.5 text-navy-800 transition-colors hover:text-forest-700 disabled:cursor-not-allowed disabled:opacity-35"
+                    onClick={() => setQuantity((q) => Math.min(maxQuantity, q + 1))}
+                    disabled={quantity >= maxQuantity || soldOut}
+                    aria-label="Increase quantity"
+                  >
+                    <Plus size={14} />
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className={`${btnPrimary} flex-1 justify-between`}
+                  onClick={addToBag}
+                  disabled={soldOut}
+                >
+                  {soldOut ? "Sold out" : "Add to bag"} <ArrowRight size={16} />
+                </button>
+              </>
+            )}
           </div>
 
           <div className="mt-3 flex flex-col gap-2.5">

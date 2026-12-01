@@ -1,11 +1,11 @@
-import { Plus, Share2 } from 'lucide-react'
+import { Minus, Plus, Share2 } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { studioImages } from '../assets/asset'
 import ShareModal from './ShareModal'
 import { money } from '../util/export'
-import { useCartStore } from '../stores/useCartStore'
+import { lineKey, useCartStore } from '../stores/useCartStore'
 import { useUIStore } from '../stores/useUIStore'
 import type { Product } from '../types'
 
@@ -13,9 +13,22 @@ const FALLBACK_IMAGE = studioImages.tailoredDressBlazer
 
 export default function ProductCard({ product, index }: { product: Product; index: number }) {
   const [shareOpen, setShareOpen] = useState(false)
+  const lines = useCartStore((state) => state.lines)
   const addItem = useCartStore((state) => state.addItem)
+  const changeQuantity = useCartStore((state) => state.changeQuantity)
   const openCart = useUIStore((state) => state.openCart)
   const showToast = useUIStore((state) => state.showToast)
+
+  const defaultKey = lineKey({
+    product,
+    size: product.sizes[0] ?? 'One size',
+    color: product.colors[0] ?? 'Default',
+    customization: null,
+  })
+  const matchingLines = lines.filter((line) => line.product.id === product.id)
+  const targetLine = matchingLines.find((line) => lineKey(line) === defaultKey) ?? matchingLines[0]
+  const totalInCart = matchingLines.reduce((sum, line) => sum + line.quantity, 0)
+  const maxStock = Math.max(0, product.stock_quantity)
 
   const productUrl =
     typeof window !== 'undefined'
@@ -24,6 +37,7 @@ export default function ProductCard({ product, index }: { product: Product; inde
   const shareMessage = `${product.name} (${money(product.price)}) — Stylish Steps Collection`
 
   const quickAdd = () => {
+    if (maxStock <= 0) return
     addItem(product)
     showToast('Added to your bag', `${product.name} is ready when you are.`)
     openCart()
@@ -57,7 +71,7 @@ export default function ProductCard({ product, index }: { product: Product; inde
         <Link to={`/product/${product.slug}`} className="absolute inset-0 z-0" aria-label={`View ${product.name}`} />
         {product.compare_at_price && (
           <span className="absolute left-3 top-3 z-10 bg-cream-50/90 px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.1em] text-navy-900 backdrop-blur-sm">
-            The edit
+            Special Offer
           </span>
         )}
         {product.customization_enabled && (
@@ -65,12 +79,38 @@ export default function ProductCard({ product, index }: { product: Product; inde
             Personalise
           </span>
         )}
-        <button
-          className="absolute inset-x-3 bottom-3 z-10 flex h-10 items-center justify-center gap-2 rounded-full border border-white/40 bg-cream-50/95 text-xs font-semibold uppercase tracking-[0.12em] text-navy-900 opacity-100 shadow-lg backdrop-blur-sm transition-all duration-300 hover:bg-navy-900 hover:text-cream-50 md:translate-y-1.5 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:focus-visible:translate-y-0 md:focus-visible:opacity-100"
-          onClick={quickAdd}
-        >
-          <Plus size={15} /> Quick add
-        </button>
+        {targetLine && totalInCart > 0 ? (
+          <div className="absolute inset-x-3 bottom-3 z-10 flex h-10 items-center justify-between rounded-full border border-white/40 bg-cream-50/95 px-2 text-navy-900 shadow-lg backdrop-blur-sm">
+            <button
+              type="button"
+              onClick={() => changeQuantity(lineKey(targetLine), -1)}
+              aria-label={`Decrease ${product.name} quantity`}
+              className="grid h-7 w-7 place-items-center rounded-full text-navy-900 transition-colors hover:bg-navy-900 hover:text-cream-50"
+            >
+              <Minus size={14} />
+            </button>
+            <span className="text-xs font-semibold tabular-nums tracking-[0.06em]" aria-live="polite">
+              {totalInCart}
+            </span>
+            <button
+              type="button"
+              onClick={() => changeQuantity(lineKey(targetLine), 1)}
+              disabled={maxStock > 0 && totalInCart >= maxStock}
+              aria-label={`Increase ${product.name} quantity`}
+              className="grid h-7 w-7 place-items-center rounded-full text-navy-900 transition-colors hover:bg-navy-900 hover:text-cream-50 disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <Plus size={14} />
+            </button>
+          </div>
+        ) : (
+          <button
+            className="absolute inset-x-3 bottom-3 z-10 flex h-10 items-center justify-center gap-2 rounded-full border border-white/40 bg-cream-50/95 text-xs font-semibold uppercase tracking-[0.12em] text-navy-900 opacity-100 shadow-lg backdrop-blur-sm transition-all duration-300 hover:bg-navy-900 hover:text-cream-50 disabled:cursor-not-allowed disabled:opacity-50 md:translate-y-1.5 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:focus-visible:translate-y-0 md:focus-visible:opacity-100"
+            onClick={quickAdd}
+            disabled={maxStock <= 0}
+          >
+            <Plus size={15} /> {maxStock <= 0 ? 'Sold out' : 'Quick add'}
+          </button>
+        )}
         <motion.button
           type="button"
           className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-cream-50/90 text-navy-800 backdrop-blur-sm transition-colors hover:text-gold-600"
