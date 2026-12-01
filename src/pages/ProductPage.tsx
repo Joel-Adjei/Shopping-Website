@@ -19,6 +19,7 @@ import BrandLoader from "../components/BrandLoader";
 import ProductCard from "../components/ProductCard";
 import ShareModal from "../components/ShareModal";
 import { MAX_CUSTOMIZATION_LENGTH } from "../lib/config";
+import { applyProductDocumentMeta, resetDefaultDocumentMeta } from "../lib/seo";
 import { isSupabaseConfigured } from "../lib/supabase";
 import { buildProductEnquiryWhatsAppUrl } from "../lib/whatsapp";
 import { normalizeCustomization, useCartStore } from "../stores/useCartStore";
@@ -163,6 +164,13 @@ function ProductDetails({ product }: { product: Product }) {
     typeof window !== "undefined"
       ? `${window.location.origin}/product/${product.slug}`
       : `/product/${product.slug}`;
+
+  useEffect(() => {
+    applyProductDocumentMeta(product, productUrl);
+    return () => {
+      resetDefaultDocumentMeta();
+    };
+  }, [product, productUrl]);
 
   const enquiryUrl = buildProductEnquiryWhatsAppUrl({
     productName: product.name,
